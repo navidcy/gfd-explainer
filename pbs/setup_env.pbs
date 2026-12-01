@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q copyq
+#PBS -l walltime=02:00:00
+#PBS -l ncpus=1
+#PBS -l mem=16GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+# Instantiate and precompile the project environment (needs internet → copyq).
+set -euo pipefail
+export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
+export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIA_PKG_GC_AUTO=false
+cd /g/data/v45/nc3020/gfd-explainer
+julia +1.13 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'

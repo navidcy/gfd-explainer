@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q normal
+#PBS -l walltime=01:00:00
+#PBS -l ncpus=8
+#PBS -l mem=32GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+# Run a scene simulation, then (optionally) its render script.
+#   SCENE   scene name: runs scenes/$SCENE.jl, then scenes/plot_$SCENE.jl if RENDER=1
+#   RUN_DIR output directory (passed to the scripts as OUTDIR)
+#   other -v variables (RES, C, H, NU, IC, DAYS, ...) are read by the scripts from ENV
+set -euo pipefail
+export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
+export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIA_PKG_OFFLINE=true
+export OUTDIR="$RUN_DIR"
+REPO=/g/data/v45/nc3020/gfd-explainer
+cd "$RUN_DIR"
+julia +1.13 --project=$REPO -t ${PBS_NCPUS} $REPO/scenes/${SCENE}.jl
+if [ "${RENDER:-1}" = "1" ]; then
+    julia +1.13 --project=$REPO -t ${PBS_NCPUS} $REPO/scenes/plot_${SCENE}.jl
+fi
