@@ -1,5 +1,9 @@
 # Runs
 
+One line per submitted job. Run dirs: /scratch/v46/nc3020/gfd-explainer/runs/<date>-<slug>/ (see run.yaml there).
+Kept results: /g/data/v46/nc3020/gfd-explainer/.
+
 | date | slug | job id | queue | sha | key params | status | notes |
 |------|------|--------|-------|-----|------------|--------|-------|
-| 2026-12-02 | setup-env | 185726451.gadi-pbs | copyq | ea769e6+dirty | — | queued | instantiate + precompile env |
+| 2026-12-02 | setup-env | 185726451.gadi-pbs | copyq | ea769e6+dirty | — | cancelled | qdel: no JULIA_CPU_TARGET; superseded by setup-env-2 |
+| 2026-12-02 | sphere-yinyang-proto | 185726525.gadi-pbs | normal | d754feb | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start; superseded by sphere-yinyang-proto-2 |

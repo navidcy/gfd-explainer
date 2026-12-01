@@ -1,16 +1,33 @@
 #!/bin/bash
 #PBS -P v46
 #PBS -q copyq
-#PBS -l walltime=02:00:00
+#PBS -l walltime=05:00:00
 #PBS -l ncpus=1
 #PBS -l mem=16GB
+#PBS -l jobfs=10GB
 #PBS -l storage=gdata/v45+gdata/v46+scratch/v46
 #PBS -l wd
-# Instantiate and precompile the project environment (needs internet → copyq).
+#
+# Instantiate + precompile the project environment (needs internet → copyq).
+#   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err pbs/setup_env.pbs   (from repo root)
+# Upgrade within [compat]: add -v PKG_UPDATE=true (rewrites Manifest.toml).
 set -euo pipefail
+
 export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
 export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
 export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+# Never let Pkg garbage-collect the shared depot on its own; run Pkg.gc() manually when wanted.
 export JULIA_PKG_GC_AUTO=false
-cd /g/data/v45/nc3020/gfd-explainer
-julia +1.13 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+# Build package images that also run on the compute nodes' CPUs, not just copyq's.
+export JULIA_CPU_TARGET="generic;skylake-avx512,clone_all;sapphirerapids,clone_all"
+
+# Ensure the pinned channel exists (grep without -q: avoids SIGPIPE under pipefail).
+juliaup status | grep -E '^ *\*? +1\.13 ' >/dev/null || juliaup add 1.13
+julia +1.13 --version
+echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
+if [[ "${PKG_UPDATE:-false}" == true ]]; then
+  julia +1.13 --startup-file=no --project=. -e 'using Pkg; Pkg.update(); Pkg.precompile(); Pkg.status()'
+else
+  julia +1.13 --startup-file=no --project=. -e 'using Pkg; isfile("Manifest.toml") || Pkg.resolve(); Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+fi
+echo "finished $(date -Iseconds)"
