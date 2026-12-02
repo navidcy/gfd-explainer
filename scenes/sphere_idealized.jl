@@ -112,11 +112,23 @@ end
 add_callback!(simulation, progress, TimeInterval(5days))
 
 # The free-surface displacement lives on the top face, windowed to one level (Center, Center, Face).
-# The Yin-Yang remapper needs matching vertical sizes, so we copy it into a cell-centred field
-# (as the Yin-Yang example does for vorticity) and remap / save that.
-@inline surface_value(i, j, k, grid, η) = @inbounds η[i, j, grid.Nz + 1]
+# The Yin-Yang remapper needs matching vertical sizes (and a KernelFunctionOperation over the
+# windowed field fails the index intersection), so we copy η into a plain cell-centred field on
+# each panel after every step, and remap / save that.
+using Oceananigans.Utils: getregion
 η_surface = model.free_surface.displacement
-η = Field(KernelFunctionOperation{Center, Center, Center}(surface_value, grid, η_surface))
+η = CenterField(grid)
+
+function copy_surface!(sim)
+    for r in 1:2
+        interior(getregion(η, r), :, :, 1) .= interior(getregion(η_surface, r), :, :, 1)
+    end
+    return nothing
+end
+
+copy_surface!(simulation)
+add_callback!(simulation, copy_surface!, IterationInterval(1))
+
 η_ll = remapped_field(η)   # η on a global lat-lon grid at the panel spacing (Hovmöllers, maps)
 
 simulation.output_writers[:native] = JLD2Writer(model, (; η);
