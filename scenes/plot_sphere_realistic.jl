@@ -4,6 +4,7 @@
 #   C         gravity-wave speed used in the run, m/s (10)  — for the theory line
 #   LON0      initial longitude of the wave, °E (160)
 #   NE_SCALE  NaturalEarth land scale for plotting: 110 or 50 (110)
+#   DAYS_PLOT last day to plot (Inf: all saved output)
 #
 # Land is drawn from NaturalEarth polygons (pre-downloaded by pbs/fetch_data.pbs: compute nodes are offline).
 
@@ -20,6 +21,7 @@ outdir   = get(ENV, "OUTDIR", ".")
 c        = getenv("C", 10.0)
 λ₀       = getenv("LON0", 160.0)
 ne_scale = getenv("NE_SCALE", 110)
+days_plot = getenv("DAYS_PLOT", Inf)
 
 R = Oceananigans.defaults.planet_radius
 deg_per_day = c * 86400 / (R * π / 180)
@@ -47,7 +49,7 @@ on_sphere(p; r = 1.003) = Point3f(r * cosd(p[2]) * cosd(p[1]), r * cosd(p[2]) * 
 η_native = FieldTimeSeries(joinpath(outdir, "sphere_realistic_native.jld2"), "η")
 η_ll     = FieldTimeSeries(joinpath(outdir, "sphere_realistic_latlon.jld2"), "η")
 times = η_native.times
-Nt = length(times)
+Nt = searchsortedlast(times, days_plot * days)
 crange = 0.5   # initial Kelvin-wave amplitude is 1 (the model is linear)
 
 λ = λnodes(η_ll.grid, Center())
