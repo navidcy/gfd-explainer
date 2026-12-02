@@ -17,4 +17,4 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-02 | rebuild-images | 185733266.gadi-pbs | copyq | 78eefc3 | FORCE_REBUILD=true | done (0.64 SU) | rebuild pkg images with JULIA_CPU_TARGET |
 | 2026-12-02 | worker-2 | 185733270.gadi-pbs | expresssr | d160121 | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | rendered scene 5b movie; stopped when idle |
 | 2026-12-02 | worker-3 | 185741641.gadi-pbs | expresssr | 3586cec | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | tripolar realistic run + movie; stopped when idle |
-| 2026-12-02 | worker-4 | 185749457.gadi-pbs | expresssr | c6beb4b | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | queued | movie polish (≤480 SU) |
+| 2026-12-02 | worker-4 | 185749457.gadi-pbs | expresssr | c6beb4b | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | movie polish: kelvin_waves_earth.mp4 (3200×1800, 11 MB) + 1080p copy (2.5 MB) |
