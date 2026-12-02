@@ -54,8 +54,9 @@ ax2 = Axis(fig[1, 2]; xlabel = "latitude (°N)", ylabel = "time (days)",
            title = @sprintf("η along the west coast (λ = %.1f°E)", λ[icoast]))
 heatmap!(ax2, φ, tdays, ηcoast; colormap = :balance, colorrange = (-crange, crange))
 t_arrive = (λc - hw - λ₀) / deg_per_day
-lines!(ax2, deg_per_day .* (tdays .- t_arrive), tdays; color = :black, linestyle = :dash)
-lines!(ax2, -deg_per_day .* (tdays .- t_arrive), tdays; color = :black, linestyle = :dash)
+tc = filter(≥(t_arrive), tdays)
+lines!(ax2, deg_per_day .* (tc .- t_arrive), tc; color = :black, linestyle = :dash)
+lines!(ax2, -deg_per_day .* (tc .- t_arrive), tc; color = :black, linestyle = :dash)
 xlims!(ax2, -90, 90); ylims!(ax2, 0, tdays[end])
 save(joinpath(outdir, "sphere_idealized_hovmoller.png"), fig)
 

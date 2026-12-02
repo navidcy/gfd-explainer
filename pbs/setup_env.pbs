@@ -11,6 +11,8 @@
 # Instantiate + precompile the project environment (needs internet → copyq).
 #   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err pbs/setup_env.pbs   (from repo root)
 # Upgrade within [compat]: add -v PKG_UPDATE=true (rewrites Manifest.toml).
+# Rebuild every package image for JULIA_CPU_TARGET (e.g. after a job compiled without it):
+#   add -v FORCE_REBUILD=true
 set -euo pipefail
 
 export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
@@ -27,6 +29,28 @@ julia +1.13 --version
 echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
 if [[ "${PKG_UPDATE:-false}" == true ]]; then
   julia +1.13 --startup-file=no --project=. -e 'using Pkg; Pkg.update(); Pkg.precompile(); Pkg.status()'
+elif [[ "${FORCE_REBUILD:-false}" == true ]]; then
+  # Pkg.precompile keeps any image that loads on this node, so force a fresh cache for every
+  # Manifest package in dependency order, then let Pkg build the extensions.
+  julia +1.13 --startup-file=no --project=. -e '
+    using Pkg; Pkg.instantiate()
+    info = Pkg.dependencies()
+    # topological order: a package is rebuilt only after all its dependencies
+    order = Base.UUID[]; seen = Set{Base.UUID}()
+    visit(u) = (u in seen || !haskey(info, u)) ? nothing :
+               (push!(seen, u); foreach(visit, values(info[u].dependencies)); push!(order, u))
+    foreach(visit, keys(info))
+    for u in order
+        id = Base.PkgId(u, info[u].name)
+        path = Base.locate_package(id)
+        (path === nothing || startswith(path, Sys.STDLIB)) && continue
+        try
+            Base.compilecache(id); println("rebuilt ", id.name)
+        catch err
+            println("FAILED ", id.name, ": ", first(sprint(showerror, err), 300))
+        end
+    end
+    Pkg.precompile(); Pkg.status()'
 else
   julia +1.13 --startup-file=no --project=. -e 'using Pkg; isfile("Manifest.toml") || Pkg.resolve(); Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
 fi

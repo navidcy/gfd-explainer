@@ -11,3 +11,6 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-02 | sphere-yinyang-proto-2 | 185726705.gadi-pbs | normalsr | 07c5f7a | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start: moved to expresssr as sphere-yinyang-proto-3 |
 | 2026-12-02 | sphere-yinyang-proto-3 | 185726986.gadi-pbs | expresssr | f89f518 | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | failed | remapped_field(η): vertical size mismatch (η on top face) |
 | 2026-12-02 | sphere-yinyang-proto-4 | 185727731.gadi-pbs | expresssr | 4e6136c | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | failed | KernelFunctionOperation over windowed η: index intersection error |
+| 2026-12-02 | sphere-yinyang-proto-5 | 185727981.gadi-pbs | expresssr | 07a792e | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel: superseded by worker (sandbox) run |
+| 2026-12-02 | worker | 185728035.gadi-pbs | expresssr | 4862d6d | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | used for scene 5a/5b prototyping; stopped for image rebuild |
+| 2026-12-02 | fetch-naturalearth | 185732415.gadi-pbs | copyq | 4862d6d+dirty | land 110m, 50m | done | downloaded OK, but compiled ~400 pkg images without JULIA_CPU_TARGET |

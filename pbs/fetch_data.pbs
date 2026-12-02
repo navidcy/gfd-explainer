@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q copyq
+#PBS -l walltime=01:00:00
+#PBS -l ncpus=1
+#PBS -l mem=8GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+#
+# Download datasets the (offline) compute nodes need: NaturalEarth land polygons (110m, 50m).
+#   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err pbs/fetch_data.pbs   (from repo root)
+set -euo pipefail
+export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
+export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIA_PKG_GC_AUTO=false
+# Any copyq Julia job may (re)compile packages: build images that also run on compute-node CPUs.
+export JULIA_CPU_TARGET="generic;skylake-avx512,clone_all;sapphirerapids,clone_all"
+echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
+julia +1.13 --startup-file=no --project=. -e '
+using NaturalEarth
+for scale in (110, 50)
+    land = naturalearth("land", scale)
+    println("land $(scale)m: ", length(land), " features")
+end'
+find $JULIA_DEPOT_PATH/scratchspaces/436b0209-26ab-4e65-94a9-6526d86fea76 -type f -exec ls -la {} \;
+echo "finished $(date -Iseconds)"
