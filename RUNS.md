@@ -7,3 +7,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 |------|------|--------|-------|-----|------------|--------|-------|
 | 2026-12-02 | setup-env | 185726451.gadi-pbs | copyq | ea769e6+dirty | — | cancelled | qdel: no JULIA_CPU_TARGET; superseded by setup-env-2 |
 | 2026-12-02 | sphere-yinyang-proto | 185726525.gadi-pbs | normal | d754feb | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start; superseded by sphere-yinyang-proto-2 |
+| 2026-12-02 | setup-env-2 | 185726704.gadi-pbs | copyq | 07c5f7a | JULIA_CPU_TARGET set | queued | instantiate + precompile env |
+| 2026-12-02 | sphere-yinyang-proto-2 | 185726705.gadi-pbs | normalsr | 07c5f7a | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start: moved to expresssr as sphere-yinyang-proto-3 |
