@@ -111,7 +111,12 @@ function progress(sim)
 end
 add_callback!(simulation, progress, TimeInterval(5days))
 
-η = model.free_surface.displacement
+# The free-surface displacement lives on the top face, windowed to one level (Center, Center, Face).
+# The Yin-Yang remapper needs matching vertical sizes, so we copy it into a cell-centred field
+# (as the Yin-Yang example does for vorticity) and remap / save that.
+@inline surface_value(i, j, k, grid, η) = @inbounds η[i, j, grid.Nz + 1]
+η_surface = model.free_surface.displacement
+η = Field(KernelFunctionOperation{Center, Center, Center}(surface_value, grid, η_surface))
 η_ll = remapped_field(η)   # η on a global lat-lon grid at the panel spacing (Hovmöllers, maps)
 
 simulation.output_writers[:native] = JLD2Writer(model, (; η);
