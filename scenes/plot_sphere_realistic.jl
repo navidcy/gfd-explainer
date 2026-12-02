@@ -15,7 +15,7 @@ using CairoMakie
 using NaturalEarth
 using Printf
 
-const GJ = NaturalEarth.GeoJSON
+Base.include(@__MODULE__, joinpath(@__DIR__, "plot_helpers.jl"))   # works in bare modules too
 
 getenv(name, default) = parse(typeof(default), get(ENV, name, string(default)))
 outdir   = get(ENV, "OUTDIR", ".")
@@ -27,24 +27,8 @@ days_plot = getenv("DAYS_PLOT", Inf)
 R = Oceananigans.defaults.planet_radius
 deg_per_day = c * 86400 / (R * π / 180)
 
-# ---- NaturalEarth land: outer rings of every (multi)polygon -------------------
-function land_rings(scale)
-    rings = Vector{Vector{Point2f}}()
-    for feature in naturalearth("land", scale)
-        geometry = GJ.geometry(feature)
-        coords = GJ.coordinates(geometry)
-        polygons = geometry isa GJ.MultiPolygon ? coords : [coords]
-        for polygon in polygons
-            push!(rings, [Point2f(p[1], p[2]) for p in first(polygon)])
-        end
-    end
-    return rings
-end
-
 rings = land_rings(ne_scale)
 @info "NaturalEarth $(ne_scale)m land: $(length(rings)) rings"
-
-on_sphere(p; r = 1.003) = Point3f(r * cosd(p[2]) * cosd(p[1]), r * cosd(p[2]) * sind(p[1]), r * sind(p[2]))
 
 # ---- data --------------------------------------------------------------------
 η_native = FieldTimeSeries(joinpath(outdir, "sphere_realistic_native.jld2"), "η")
@@ -76,14 +60,6 @@ save(joinpath(outdir, "sphere_realistic_hovmoller.png"), fig)
 if get(ENV, "MOVIE", "true") == "true"
 
 # ---- movie -------------------------------------------------------------------
-function globe!(position, azimuth, elevation; width = 480)
-    ax = Axis3(position; width, height = width, aspect = :data, azimuth, elevation,
-               limits = (-0.6, 0.6, -0.6, 0.6, -0.6, 0.6), viewmode = :fit, clip = false, protrusions = 0)
-    hidedecorations!(ax)
-    hidespines!(ax)
-    return ax
-end
-
 frame = Observable(1)
 ηn = @lift η_native[$frame]
 ηmap = @lift begin
@@ -101,16 +77,12 @@ Label(fig[0, 1:2], title, fontsize = 22, tellwidth = false)
 Label(fig[1, 1], "Equatorial Pacific", fontsize = 16, tellwidth = false)
 Label(fig[1, 2], "The Americas: coastal Kelvin waves", fontsize = 16, tellwidth = false)
 
-# view 1 drifts east with the wave for the first 25 days; view 2 looks at the American west coast
-azimuth₁ = @lift deg2rad(175 + 85 * min(times[$frame] / 25days, 1))
-ax_a = globe!(fig[2, 1], azimuth₁, deg2rad(8))
-ax_b = globe!(fig[2, 2], deg2rad(255), deg2rad(25))
-
-for ax in (ax_a, ax_b)
+# fixed cameras: equatorial Pacific, and the American west coast
+views = ((deg2rad(205), deg2rad(8)), (deg2rad(255), deg2rad(25)))
+for (k, (azimuth, elevation)) in enumerate(views)
+    ax = globe!(fig[2, k], azimuth, elevation)
     quadmesh!(ax, ηn; colormap, colorrange, nan_color = land_color)
-    for ring in rings
-        lines!(ax, on_sphere.(ring); color = :gray25, linewidth = 0.6)
-    end
+    lines!(ax, visible_coastlines(rings, azimuth, elevation); color = :gray25, linewidth = 0.6)
 end
 
 ax_m = Axis(fig[3, 1:2]; aspect = DataAspect(), xlabel = "longitude (°E)", ylabel = "latitude (°N)",
