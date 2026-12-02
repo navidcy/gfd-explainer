@@ -92,8 +92,12 @@ for shift in (0, 360), ring in rings
     poly!(ax_m, [p + Point2f(shift, 0) for p in ring]; color = land_color, strokecolor = :gray25, strokewidth = 0.4)
 end
 
+# The saved η is zero (not NaN) on land: mask it so quadmesh paints land with `nan_color` on the globes.
+land = grid.immersed_boundary.bottom_height[1:Nx, 1:Ny, 1] .>= 0
+ηn = CenterField(grid)
+
 function draw_frame!(n)
-    ηn = η_series[n]
+    interior(ηn, :, :, 1) .= ifelse.(land, NaN, interior(η_series[n], :, :, 1))
     for (k, ax) in enumerate(globes)        # globe: field, then coastlines on top
         foreach(p -> delete!(ax, p), globe_plots[k])
         empty!(globe_plots[k])
