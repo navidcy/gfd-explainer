@@ -14,3 +14,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-02 | sphere-yinyang-proto-5 | 185727981.gadi-pbs | expresssr | 07a792e | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel: superseded by worker (sandbox) run |
 | 2026-12-02 | worker | 185728035.gadi-pbs | expresssr | 4862d6d | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | used for scene 5a/5b prototyping; stopped for image rebuild |
 | 2026-12-02 | fetch-naturalearth | 185732415.gadi-pbs | copyq | 4862d6d+dirty | land 110m, 50m | done | downloaded OK, but compiled ~400 pkg images without JULIA_CPU_TARGET |
+| 2026-12-02 | rebuild-images | 185733266.gadi-pbs | copyq | 78eefc3 | FORCE_REBUILD=true | done (0.64 SU) | rebuild pkg images with JULIA_CPU_TARGET |
+| 2026-12-02 | worker-2 | 185733270.gadi-pbs | expresssr | d160121 | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | rendered scene 5b movie; stopped when idle |

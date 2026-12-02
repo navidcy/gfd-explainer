@@ -5,6 +5,7 @@
 #   LON0      initial longitude of the wave, °E (160)
 #   NE_SCALE  NaturalEarth land scale for plotting: 110 or 50 (110)
 #   DAYS_PLOT last day to plot (Inf: all saved output)
+#   MOVIE     render the movie (true); false: only the Hovmöller
 #
 # Land is drawn from NaturalEarth polygons (pre-downloaded by pbs/fetch_data.pbs: compute nodes are offline).
 
@@ -60,7 +61,7 @@ jeq = searchsortedfirst(φ, 0)
 λ360 = mod.(λ, 360)
 order = sortperm(λ360)
 ηeq = [ (η_ll[n][i, jeq, 1] + η_ll[n][i, jeq - 1, 1]) / 2 for i in order, n in 1:Nt ]
-tdays = times ./ days
+tdays = times[1:Nt] ./ days
 
 fig = Figure(size = (900, 600))
 ax = Axis(fig[1, 1]; xlabel = "longitude (°E)", ylabel = "time (days)", title = "η on the equator",
@@ -71,6 +72,8 @@ lines!(ax, λ₀ .+ deg_per_day .* t_line, t_line; color = :black, linestyle = :
 axislegend(ax; position = :lt)
 Colorbar(fig[1, 2], hm; label = "η")
 save(joinpath(outdir, "sphere_realistic_hovmoller.png"), fig)
+
+if get(ENV, "MOVIE", "true") == "true"
 
 # ---- movie -------------------------------------------------------------------
 function globe!(position, azimuth, elevation; width = 480)
@@ -126,3 +129,5 @@ record(fig, joinpath(outdir, "sphere_realistic.mp4"), 1:Nt; framerate = 16) do n
 end
 
 @info "rendered $(Nt) frames"
+
+end # MOVIE
