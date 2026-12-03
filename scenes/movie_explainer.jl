@@ -250,14 +250,16 @@ function scene_equator()
     xh = @lift 12 + $τ
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.4, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.15)), @lift(Point3f($xh + 3.5, 0, 1.15)), α₁; color = YELLOW, head = 0.9)
-    text!(ax, @lift(Point3f($xh, 0, 1.25)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.3)), @lift(Point3f($xh + 3.5, 0, 1.3)), α₁; color = YELLOW, head = 0.9)
+    text!(ax, @lift(Point3f($xh, 0, 1.38)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
           color = @lift(withalpha(YELLOW, $α₁)))
-    arrow3!(ax, @lift(Point3f($xh, 6.0, 0.4)), @lift(Point3f($xh, 2.0, 0.4)), α₂; color = RED, head = 0.9)
-    arrow3!(ax, @lift(Point3f($xh, -6.0, 0.4)), @lift(Point3f($xh, -2.0, 0.4)), α₂; color = RED, head = 0.9)
-    text!(ax, @lift(Point3f($xh + 1.0, 5.0, 0.4)); text = "nudged right", align = (:left, :center), fontsize = 32,
+    # the nudges, drawn on the hump's trailing (west) flank so they don't cover the crest or its label
+    xn = @lift $xh - 5.5
+    arrow3!(ax, @lift(Point3f($xn, 6.5, 0.3)), @lift(Point3f($xn, 2.0, 0.3)), α₂; color = RED, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xn, -6.5, 0.3)), @lift(Point3f($xn, -2.0, 0.3)), α₂; color = RED, head = 0.9)
+    text!(ax, @lift(Point3f($xn - 0.8, 5.0, 0.3)); text = "nudged right", align = (:right, :center), fontsize = 32,
           color = @lift(withalpha(RED, $α₂)))
-    text!(ax, @lift(Point3f($xh + 1.0, -5.0, 0.4)); text = "nudged left", align = (:left, :center), fontsize = 32,
+    text!(ax, @lift(Point3f($xn - 0.8, -5.0, 0.3)); text = "nudged left", align = (:right, :center), fontsize = 32,
           color = @lift(withalpha(RED, $α₂)))
 
     captions!(fig, t, [(1, 0.0, 5.6, "At the equator the nudge flips: right on the north side, left on the south side."),
@@ -336,8 +338,8 @@ function scene_globe()
     ax = globe!(main[1, 1], @lift($cam[1]), @lift($cam[2]); width = 860)
     mesh!(ax, vertices, faces; color = @lift(colors($d)), shading = NoShading)
     lines!(ax, @lift(visible_coastlines(rings, $cam...)); color = RGBAf(0.1, 0.1, 0.1, 0.8), linewidth = 0.8)
-    Label(fig[1, 1], "computer simulation (sped up)"; fontsize = 28, color = DIM, halign = :right, valign = :top,
-          tellwidth = false, tellheight = false, padding = (0, 40, 0, 20))
+    text!(fig.scene, Point2f(1880, 1050); text = "computer simulation (sped up)", fontsize = 28, color = DIM,
+          align = (:right, :top), space = :pixel)
     captions!(fig, t, [(1, 0.0, 5.6, "On the real Earth, a Kelvin wave crosses the Pacific along the equator…"),
                        (1, 5.6, 99, "…reaches the Americas, and splits into two waves"),
                        (2, 6.4, 99, "that hug the coasts, one heading north and one heading south.")])

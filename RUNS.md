@@ -22,4 +22,8 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | done | kelvin_waves_earth.mp4 at 0.25° (3200×1800, 12 MB) + 1080p (2.7 MB); 24.6 SU |
 | 2026-12-03 | explainer-sims | 185806341.gadi-pbs | expresssr | 00dbcf3 | SCENE=explainer_sims (pond, coast, equator; c=f=1) | done | small runs for the public explainer; 1.1 SU |
 | 2026-12-03 | explainer-preview | 185806342.gadi-pbs | expresssr | 00dbcf3 | SCENE=movie_explainer PREVIEW=1, afterok 185806341.gadi-pbs | failed | title, pond, spin stills OK; arrows crashed (abstract Point3 vector); 2.1 SU |
-| 2026-12-03 | explainer-preview-2 | 185807270.gadi-pbs | expresssr | ccb7dea | SCENE=movie_explainer PREVIEW=1 (all but title) | queued | stills after fixes (≤36 SU) |
+| 2026-12-03 | explainer-preview-2 | 185807270.gadi-pbs | expresssr | ccb7dea | SCENE=movie_explainer PREVIEW=1 (all but title) | done | coast/equator too small, globe label overlap; 2.3 SU |
+| 2026-12-03 | explainer-preview-3 | 185807887.gadi-pbs | expresssr | f0653a1 | PREVIEW=1 SCENES=pond:coast:equator:globe | queued | check zoomed 3D scenes (≤24 SU) |
+| 2026-12-03 | explainer-render (A) | 185807888.gadi-pbs | expresssr | f0653a1 | SCENES=title:pond:spin:closing, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
+| 2026-12-03 | explainer-render (B) | 185807889.gadi-pbs | expresssr | f0653a1 | SCENES=coast:equator, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
+| 2026-12-03 | explainer-render (C) | 185807890.gadi-pbs | expresssr | f0653a1 | SCENES=globe, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
