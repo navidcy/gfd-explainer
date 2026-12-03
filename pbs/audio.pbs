@@ -34,11 +34,11 @@ mkdir -p "$RUN_DIR"
 echo "job $PBS_JOBID started $(date -Iseconds); steps: $STEPS; voice $(basename $VOICE) speaker $SPEAKER"
 echo "git $(git rev-parse HEAD) $(git status --porcelain | grep -q . && echo dirty || echo clean)"
 
-for step in $STEPS; do
+for step in ${STEPS//:/ }; do   # space- or colon-separated (qsub -v cannot pass spaces reliably)
   case $step in
     samples)
       text="Earth spins. Anything moving across it gets nudged sideways: to the right in the north, and to the left in the south."
-      for name in $SPEAKERS; do
+      for name in ${SPEAKERS//:/ }; do
         id=$($PY -c "import json,sys; print(json.load(open(sys.argv[1]))['speaker_id_map'].get(sys.argv[2], ''))" "$VOICE.json" "$name")
         [ -n "$id" ] || { echo "no speaker $name"; continue; }
         echo "$text" | "$VENV/bin/piper" -m "$VOICE" -s "$id" -f "$RUN_DIR/sample_$name.wav" 2>/dev/null && echo "sample_$name.wav (id $id)"

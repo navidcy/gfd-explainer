@@ -38,4 +38,4 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-preview-turntable | 185820510.gadi-pbs | expresssr | 89fd636 | PREVIEW=1 SCENES=turntable:spin | failed | out of memory (32 GB) within 2 min; 1.7 SU |
 | 2026-12-03 | explainer-debug-turntable | 185821593.gadi-pbs | expresssr | 434b119 | PREVIEW=1 SCENES=turntable | failed | OOM while building: arc_arrow vcat bug |
 | 2026-12-03 | explainer-debug-spin | 185821595.gadi-pbs | expresssr | 434b119 | PREVIEW=1 SCENES=spin | failed | OOM while building: arc_arrow vcat bug |
-| 2026-12-03 | explainer-preview-turntable-2 | 185822028.gadi-pbs | expresssr | d5d2b2b | PREVIEW=1 SCENES=turntable:spin | queued | after arc_arrow fix (≤12 SU) |
+| 2026-12-03 | explainer-preview-turntable-2 | 185822028.gadi-pbs | expresssr | d5d2b2b | PREVIEW=1 SCENES=turntable:spin | done | scenes OK; turntable arrowhead too big (fixed) |
