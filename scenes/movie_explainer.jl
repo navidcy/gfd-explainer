@@ -269,8 +269,8 @@ function scene_equator()
     xh = @lift 12 + $τ
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.4, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.3)), @lift(Point3f($xh + 3.5, 0, 1.3)), α₁; color = GREEN, head = 0.9)
-    text!(ax, @lift(Point3f($xh, 0, 1.38)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.18)), @lift(Point3f($xh + 3.5, 0, 1.18)), α₁; color = GREEN, head = 0.9)
+    text!(ax, @lift(Point3f($xh, 0, 1.24)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
           color = @lift(withalpha(GREEN, $α₁)))
     # the nudges, drawn on the hump's trailing (west) flank so they don't cover the crest or its label
     xn = @lift $xh - 5.5
