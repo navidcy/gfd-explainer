@@ -61,21 +61,21 @@ font_bold = get(ENV, "FONT_BOLD", something(find_font([r"^GillSans-?Bold\.tt[fc]
 font_theme = isempty(font_regular) ? theme_latexfonts() : Theme(fonts = (; regular = font_regular, bold = font_bold))
 @info "font: " * (isempty(font_regular) ? "Computer Modern (Makie)" : font_regular)
 
-# ---- look: Molokai palette ----------------------------------------------------------------
+# ---- look: Monokai palette ----------------------------------------------------------------
 hex(str) = (c = Makie.to_color(str); RGBf(c.r, c.g, c.b))
-const BG     = hex("#1B1D1E")   # background
+const BG     = hex("#272822")   # background
 const FG     = hex("#F8F8F2")   # text
-const DIM    = hex("#7E8E91")   # secondary text, outlines
+const DIM    = hex("#75715E")   # secondary text, outlines
 const YELLOW = hex("#E6DB74")   # north
 const CYAN   = hex("#66D9EF")   # south, troughs
 const GREEN  = hex("#A6E22E")   # the current ("water moves")
 const PINK   = hex("#F92672")   # the nudge from Earth's spin
 const ORANGE = hex("#FD971F")   # crests
-const SAND   = hex("#75715E")   # land
+const SAND   = hex("#A59F85")   # land
 
 # water: troughs cyan, rest deep slate, crests orange → yellow
 const ηlo, ηhi = -0.35, 1.0
-water = cgrad([CYAN, hex("#2B5372"), hex("#24344A"), ORANGE, YELLOW], [0, 0.2, (0 - ηlo) / (ηhi - ηlo), 0.62, 1])
+water = cgrad([CYAN, hex("#2E5A78"), hex("#25384E"), ORANGE, YELLOW], [0, 0.2, (0 - ηlo) / (ηhi - ηlo), 0.62, 1])
 
 set_theme!(merge(Theme(backgroundcolor = BG, textcolor = FG, fontsize = 36,
                        Axis = (backgroundcolor = BG,),
