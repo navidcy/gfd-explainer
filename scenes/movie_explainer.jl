@@ -444,10 +444,13 @@ builders = Dict("title" => scene_title, "pond" => scene_pond, "turntable" => sce
 const FF = CairoMakie.Makie.FFMPEG_jll
 clips = String[]
 for name in scenes
+    @info "building $(name)"; flush(stderr)
     fig, t, duration = builders[name]()
+    @info "built $(name)"; flush(stderr)
     if preview
         for (k, f) in enumerate((0.2, 0.55, 0.9))
             t[] = f * duration
+            @info "  frame at t = $(t[])"; flush(stderr)
             save(joinpath(outdir, "explainer_preview_$(name)_$(k).png"), fig)
         end
         @info "previewed $(name)"

@@ -34,3 +34,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-render-gill (A) | 185816153.gadi-pbs | expresssr | 52421c7 | SCENES=title:pond:spin:closing, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 2.6 SU |
 | 2026-12-03 | explainer-render-gill (B) | 185816154.gadi-pbs | expresssr | 52421c7 | SCENES=coast:equator, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 7.2 SU |
 | 2026-12-03 | explainer-render-gill (C) | 185816155.gadi-pbs | expresssr | 52421c7 | SCENES=globe, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 19.4 SU → joined: kelvin_waves_explained.mp4 (58 s, 4K, 14.6 MB) + 1080p (3.8 MB) |
+| 2026-12-03 | tts-voices | 185820321.gadi-pbs | copyq | 09fbc41 | Piper venv + 6 voices → samples | queued | narrator choice (≤2 SU) |
+| 2026-12-03 | explainer-preview-turntable | 185820510.gadi-pbs | expresssr | 89fd636 | PREVIEW=1 SCENES=turntable:spin | queued | new Coriolis scene (≤16 SU) |
