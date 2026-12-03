@@ -13,7 +13,7 @@
 #   OUTDIR     clips, stills and the movie go here                                     (".")
 #   SIM_DIR    directory with explainer_{pond,coast,equator}.jld2 from explainer_sims.jl (OUTDIR)
 #   GLOBE_DIR  directory with sphere_tripolar.jld2 from sphere_tripolar.jl            (OUTDIR)
-#   SCENES     comma-separated subset of scenes to render (all)
+#   SCENES     subset of scenes to render, separated by "," or ":" (all)
 #   PREVIEW    1: save three stills per scene instead of clips                        (0)
 #   FPS        frames per second                                                      (30)
 #   NE_SCALE   NaturalEarth coastline scale for the globe                             (50)
@@ -34,7 +34,7 @@ Base.include(@__MODULE__, joinpath(@__DIR__, "plot_helpers.jl"))
 outdir    = get(ENV, "OUTDIR", ".")
 sim_dir   = get(ENV, "SIM_DIR", outdir)
 globe_dir = get(ENV, "GLOBE_DIR", outdir)
-scenes    = split(get(ENV, "SCENES", "title,pond,spin,coast,equator,globe,closing"), ",")
+scenes    = split(get(ENV, "SCENES", "title,pond,spin,coast,equator,globe,closing"), r"[,:]")
 preview   = get(ENV, "PREVIEW", "0") == "1"
 fps       = parse(Int, get(ENV, "FPS", "30"))
 ne_scale  = parse(Int, get(ENV, "NE_SCALE", "50"))
@@ -87,7 +87,7 @@ function arrow_points(a, b; head = 0.45, up = Vec3f(0, 0, 1))
     u = normalize(d)
     n = normalize(cross3(up, u))
     h = min(head, 0.4norm(d))
-    return [a, b, Point3f(NaN, NaN, NaN), b - h * u + 0.55h * n, b, b - h * u - 0.55h * n]
+    return Point3f[a, b, Point3f(NaN, NaN, NaN), b - h * u + 0.55h * n, b, b - h * u - 0.55h * n]
 end
 cross3(a, b) = Vec3f(a[2]b[3] - a[3]b[2], a[3]b[1] - a[1]b[3], a[1]b[2] - a[2]b[1])
 
@@ -145,7 +145,7 @@ function scene_pond()
     t = Observable(0.0)
     τ = @lift 8 * smooth(($t - 0.8) / 5.8)^0.85
     Z = @lift frame(s, $τ)
-    ax = water_axis(main[1, 1]; limits = (-10, 10, -10, 10, -0.4, 1.1), aspect = (1, 1, 0.35),
+    ax = water_axis(main[1, 1]; limits = (-10, 10, -10, 10, -0.4, 1.1), aspect = (1, 1, 0.5),
                     azimuth = @lift(1.25π + 0.05 * $t), elevation = 0.5)
     water_surface!(ax, s.x, s.y, Z)
     captions!(fig, t, [(1, 0.0, 3.4, "Drop a hump of water into a still pond…"),
@@ -169,7 +169,7 @@ function scene_spin()
     text!(ax, 8.2, 4.8; text = "Earth's surface, flattened", align = (:right, :bottom), color = DIM, fontsize = 26)
 
     # moving things: turning rate ∝ sin(latitude) — clockwise in the north, anticlockwise in the south
-    function path(x, y, θ; U = 1.6, k = 1.5, T = 3.3)
+    function path(x, y, θ; U = 1.6, k = 1.5, T = 2.4)
         pts = Point2f[]
         for n in 0:round(Int, T * fps)
             push!(pts, Point2f(x, y))
@@ -182,7 +182,7 @@ function scene_spin()
         end
         return pts
     end
-    north = [(-6.5, 2.9, 0.0), (-2.6, 1.4, 0.35), (1.2, 3.5, -1.1), (5.6, 2.2, 2.7)]
+    north = [(-6.5, 3.3, 0.0), (-2.0, 1.1, 1.0π), (1.5, 1.4, 0.5π), (6.2, 3.2, -0.5π)]   # (x, y, heading)
     launches = [[(path(x, y, θ), 1.0 + 0.2i, YELLOW) for (i, (x, y, θ)) in enumerate(north)];
                 [(path(x, -y, -θ), 3.9 + 0.2i, TEAL) for (i, (x, y, θ)) in enumerate(north)]]
     for (pts, t₀, color) in launches
@@ -192,8 +192,8 @@ function scene_spin()
         lines!(ax, trail; color = (color, 0.85), linewidth = 4)
         scatter!(ax, head; color, markersize = 22)
     end
-    text!(ax, 4.6, 4.0; text = "turns right", color = @lift(withalpha(YELLOW, smooth(($t - 2.0) / 0.5))), fontsize = 32)
-    text!(ax, 4.6, -4.0; text = "turns left", align = (:left, :bottom), color = @lift(withalpha(TEAL, smooth(($t - 4.9) / 0.5))), fontsize = 32)
+    text!(ax, 0.2, 4.0; text = "turns right", align = (:center, :center), color = @lift(withalpha(YELLOW, smooth(($t - 2.0) / 0.5))), fontsize = 32)
+    text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(TEAL, smooth(($t - 4.9) / 0.5))), fontsize = 32)
 
     captions!(fig, t, [(1, 0.0, 99, "But Earth spins. Anything moving across it gets nudged sideways:"),
                        (2, 1.3, 3.9, "to the right in the north…"),
