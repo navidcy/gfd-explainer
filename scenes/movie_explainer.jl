@@ -4,7 +4,8 @@
 # Scenes (each rendered to its own clip, then joined with short fades):
 #   title    a hump of water rises: "Kelvin waves"
 #   pond     no rotation: the hump spreads out in rings                    (explainer_pond.jld2)
-#   spin     Earth's spin nudges moving things right (north) / left (south)
+#   turntable  why spinning nudges: a ball rolled on a turntable, seen from above and by a rider
+#   spin     Earth is a turntable too: moving things nudged right (north) / left (south)
 #   coast    the nudge presses the hump against a coast; it slides along   (explainer_coast.jld2)
 #   equator  the nudge flips sign across the equator: an invisible coast   (explainer_equator.jld2)
 #   globe    the same on the real Earth (tripolar run with continents)     (sphere_tripolar.jld2)
@@ -15,6 +16,7 @@
 #   GLOBE_DIR  directory with sphere_tripolar.jld2 from sphere_tripolar.jl            (OUTDIR)
 #   SCENES     subset of scenes to render, separated by "," or ":" (all)
 #   PREVIEW    1: save three stills per scene instead of clips                        (0)
+#   STRETCH    per-scene time stretch, "scene=factor:scene=factor" (from audio/make_audio.py plan) ("")
 #   FPS        frames per second                                                      (30)
 #   NE_SCALE   NaturalEarth coastline scale for the globe                             (50)
 #   CONCAT     1: join this job's clips into kelvin_waves_explained.mp4 (0 when scenes are split over jobs) (1)
@@ -39,7 +41,9 @@ Base.include(@__MODULE__, joinpath(@__DIR__, "plot_helpers.jl"))
 outdir    = get(ENV, "OUTDIR", ".")
 sim_dir   = get(ENV, "SIM_DIR", outdir)
 globe_dir = get(ENV, "GLOBE_DIR", outdir)
-scenes    = split(get(ENV, "SCENES", "title,pond,spin,coast,equator,globe,closing"), r"[,:]")
+scenes    = split(get(ENV, "SCENES", "title,pond,turntable,spin,coast,equator,globe,closing"), r"[,:]")
+# per-scene slow-down so the narration fits, e.g. "coast=1.12:globe=1.3" (audio/make_audio.py plan prints it)
+stretch = Dict(String(k) => parse(Float64, v) for (k, v) in (split(kv, "=") for kv in split(get(ENV, "STRETCH", ""), ":") if !isempty(kv)))
 preview   = get(ENV, "PREVIEW", "0") == "1"
 fps       = parse(Int, get(ENV, "FPS", "30"))
 ne_scale  = parse(Int, get(ENV, "NE_SCALE", "50"))
@@ -173,6 +177,56 @@ function scene_pond()
     return fig, t, 7.0
 end
 
+"2D arrow along a circular arc: centre c, radius r, from angle θ₀ to θ₁ (θ₁ > θ₀: anticlockwise)."
+function arc_arrow(c, r, θ₀, θ₁; head = 0.25r * 1.6)
+    arc = [Point2f(c[1] + r * cos(θ), c[2] + r * sin(θ)) for θ in range(θ₀, θ₁, length = 40)]
+    p = arc[end]
+    d = sign(θ₁ - θ₀) .* (-sin(θ₁), cos(θ₁))                 # direction of travel at the tip
+    n = (-d[2], d[1])
+    tip = [Point2f(p[1] - head * d[1] + 0.55head * n[1], p[2] - head * d[2] + 0.55head * n[2]), p,
+           Point2f(p[1] - head * d[1] - 0.55head * n[1], p[2] - head * d[2] - 0.55head * n[2])]
+    return [arc; Point2f(NaN, NaN); tip]
+end
+
+function scene_turntable()
+    fig, main = new_figure()
+    t = Observable(0.0)
+    Ω, T, t₀ = 0.42, 3.0, 2.2                        # spin rate (rad/s), roll time to the edge, launch time
+    τ = @lift clamp($t - t₀, 0, T)                   # time since the ball was rolled
+    spin = @lift Ω * ($t - t₀)                       # turntable angle (0 at launch)
+    ball_still(τ) = Point2f(0, τ / T)                # seen from above: straight up, centre → edge
+    ball_riding(τ) = (φ = -Ω * τ; p = ball_still(τ); Point2f(cos(φ) * p[1] - sin(φ) * p[2], sin(φ) * p[1] + cos(φ) * p[2]))
+    friend(θ) = Point2f(1.0 * cos(π / 2 + θ), 1.0 * sin(π / 2 + θ))
+    disc_color = hex("#3E3D32")
+    spokes(θ) = reduce(vcat, [[Point2f(0, 0), Point2f(cos(θ + k * π / 3), sin(θ + k * π / 3)), Point2f(NaN, NaN)] for k in 0:5])
+
+    for (col, title, riding) in ((1, "seen from above", false), (2, "seen by someone riding the turntable", true))
+        ax = Axis(main[1, col]; aspect = DataAspect(), limits = (-1.45, 1.45, -1.3, 1.45), title,
+                  titlecolor = DIM, titlesize = 34, titlefont = :regular)
+        hidedecorations!(ax); hidespines!(ax)
+        poly!(ax, Circle(Point2f(0, 0), 1.0f0); color = disc_color, strokecolor = DIM, strokewidth = 2)
+        θ = riding ? Observable(0.0) : spin
+        lines!(ax, @lift(spokes($θ)); color = (DIM, 0.6), linewidth = 1.5)
+        riding || lines!(ax, arc_arrow((0, 0), 1.12, -2.3, -0.85); color = DIM, linewidth = 3)
+        riding || text!(ax, 0, -1.24; text = "spinning", color = DIM, fontsize = 28, align = (:center, :center))
+        f = @lift friend($θ)
+        scatter!(ax, f; color = PINK, markersize = 30)
+        text!(ax, @lift($f + Point2f(0, 0.09)); text = "friend", color = PINK, fontsize = 28, align = (:center, :bottom))
+        scatter!(ax, [Point2f(0, 0)]; color = CYAN, markersize = 22)
+        path = riding ? ball_riding : ball_still
+        trail = @lift $τ > 0 ? [path(s) for s in range(0, $τ, length = 60)] : [Point2f(NaN, NaN)]
+        lines!(ax, trail; color = GREEN, linewidth = 5)
+        scatter!(ax, @lift([path($τ)]); color = GREEN, markersize = 26)
+        label, where = riding ? ("curves to the right!", Point2f(0.2, -0.22)) : ("goes straight", Point2f(0.12, 0.45))
+        text!(ax, where; text = label, color = @lift(withalpha(GREEN, smooth(($t - t₀ - T + 0.2) / 0.5))), fontsize = 32,
+              align = (:left, :center))
+    end
+    captions!(fig, t, [(1, 0.0, 99, "Why a nudge? Roll a ball from the centre of a spinning turntable toward a friend."),
+                       (2, 2.4, 6.4, "Seen from above, the ball goes straight, and the friend is carried away."),
+                       (2, 6.4, 99, "To someone riding along, the ball curves to the right: the Coriolis effect.")])
+    return fig, t, 12.0
+end
+
 function scene_spin()
     fig, main = new_figure()
     t = Observable(0.0)
@@ -186,6 +240,9 @@ function scene_spin()
     text!(ax, 7.8, 0.15; text = "equator", align = (:right, :bottom), color = DIM, fontsize = 30)
     text!(ax, -7.8, 4.3; text = "north", align = (:left, :top), color = YELLOW, fontsize = 34)
     text!(ax, -7.8, -4.3; text = "south", align = (:left, :bottom), color = CYAN, fontsize = 34)
+    # which way the turntable turns, seen from above each pole
+    lines!(ax, arc_arrow((-6.15, 4.02), 0.27, 0.3, 2π - 0.3); color = YELLOW, linewidth = 3)
+    lines!(ax, arc_arrow((-6.15, -4.02), 0.27, 2π - 0.3, 0.3); color = CYAN, linewidth = 3)
     text!(ax, 8.2, 4.8; text = "Earth's surface, flattened", align = (:right, :bottom), color = DIM, fontsize = 26)
 
     # moving things: turning rate ∝ sin(latitude) — clockwise in the north, anticlockwise in the south
@@ -203,8 +260,8 @@ function scene_spin()
         return pts
     end
     north = [(-6.5, 3.3, 0.0), (-2.0, 1.1, 1.0π), (1.5, 1.4, 0.5π), (6.2, 3.2, -0.5π)]   # (x, y, heading)
-    launches = [[(path(x, y, θ), 1.0 + 0.2i, YELLOW) for (i, (x, y, θ)) in enumerate(north)];
-                [(path(x, -y, -θ), 3.9 + 0.2i, CYAN) for (i, (x, y, θ)) in enumerate(north)]]
+    launches = [[(path(x, y, θ), 3.0 + 0.2i, YELLOW) for (i, (x, y, θ)) in enumerate(north)];
+                [(path(x, -y, -θ), 5.2 + 0.2i, CYAN) for (i, (x, y, θ)) in enumerate(north)]]
     for (pts, t₀, color) in launches
         m = @lift clamp(floor(Int, ($t - t₀) * fps) + 1, 0, length(pts))
         trail = @lift $m ≥ 2 ? pts[1:$m] : [Point2f(NaN, NaN)]
@@ -212,13 +269,14 @@ function scene_spin()
         lines!(ax, trail; color = (color, 0.85), linewidth = 4)
         scatter!(ax, head; color, markersize = 22)
     end
-    text!(ax, 0.2, 4.0; text = "turns right", align = (:center, :center), color = @lift(withalpha(YELLOW, smooth(($t - 2.0) / 0.5))), fontsize = 32)
-    text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(CYAN, smooth(($t - 4.9) / 0.5))), fontsize = 32)
+    text!(ax, 0.2, 4.0; text = "turns right", align = (:center, :center), color = @lift(withalpha(YELLOW, smooth(($t - 4.0) / 0.5))), fontsize = 32)
+    text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(CYAN, smooth(($t - 6.2) / 0.5))), fontsize = 32)
 
-    captions!(fig, t, [(1, 0.0, 99, "But Earth spins. Anything moving across it gets nudged sideways:"),
-                       (2, 1.3, 3.9, "to the right in the north…"),
-                       (2, 3.9, 99, "to the right in the north, and to the left in the south.")])
-    return fig, t, 8.0
+    captions!(fig, t, [(1, 0.0, 3.0, "Earth is a turntable too. Seen from above, the north turns anticlockwise…"),
+                       (2, 1.0, 3.0, "…and the south turns clockwise."),
+                       (1, 3.0, 99, "So moving water is nudged to the right in the north…"),
+                       (2, 5.2, 99, "…and to the left in the south.")])
+    return fig, t, 9.0
 end
 
 function scene_coast()
@@ -379,7 +437,7 @@ function scene_closing()
     return fig, t, 5.0
 end
 
-builders = Dict("title" => scene_title, "pond" => scene_pond, "spin" => scene_spin, "coast" => scene_coast,
+builders = Dict("title" => scene_title, "pond" => scene_pond, "turntable" => scene_turntable, "spin" => scene_spin, "coast" => scene_coast,
                 "equator" => scene_equator, "globe" => scene_globe, "closing" => scene_closing)
 
 # ---- render ---------------------------------------------------------------------------------
@@ -395,11 +453,13 @@ for name in scenes
         @info "previewed $(name)"
     else
         raw = joinpath(outdir, "explainer_clip_$(name)_raw.mp4")
-        frames = 1:round(Int, duration * fps)
+        s = get(stretch, name, 1.0)
+        frames = 1:round(Int, duration * s * fps)
         wall = time_ns()
         record(fig, raw, frames; framerate = fps) do k
-            t[] = (k - 1) / fps
+            t[] = (k - 1) / (s * fps)          # slowed uniformly: animation and captions together
         end
+        duration *= s
         clip = joinpath(outdir, "explainer_clip_$(name).mp4")
         fade = 0.35
         vf = "fade=t=in:st=0:d=$(fade),fade=t=out:st=$(duration - fade):d=$(fade)"
