@@ -61,20 +61,21 @@ font_bold = get(ENV, "FONT_BOLD", something(find_font([r"^GillSans-?Bold\.tt[fc]
 font_theme = isempty(font_regular) ? theme_latexfonts() : Theme(fonts = (; regular = font_regular, bold = font_bold))
 @info "font: " * (isempty(font_regular) ? "Computer Modern (Makie)" : font_regular)
 
-# ---- look ------------------------------------------------------------------------------
-const BG     = RGBf(0.055, 0.06, 0.075)
-const FG     = RGBf(0.93, 0.93, 0.93)
-const DIM    = RGBf(0.55, 0.57, 0.62)
+# ---- look: Molokai palette ----------------------------------------------------------------
 hex(str) = (c = Makie.to_color(str); RGBf(c.r, c.g, c.b))
-const YELLOW = hex("#F4D345")
-const BLUE   = hex("#58C4DD")
-const TEAL   = hex("#5CD0B3")
-const RED    = hex("#FC6255")
-const SAND   = RGBf(0.62, 0.58, 0.48)
+const BG     = hex("#1B1D1E")   # background
+const FG     = hex("#F8F8F2")   # text
+const DIM    = hex("#7E8E91")   # secondary text, outlines
+const YELLOW = hex("#E6DB74")   # north
+const CYAN   = hex("#66D9EF")   # south, troughs
+const GREEN  = hex("#A6E22E")   # the current ("water moves")
+const PINK   = hex("#F92672")   # the nudge from Earth's spin
+const ORANGE = hex("#FD971F")   # crests
+const SAND   = hex("#75715E")   # land
 
-# water: troughs pale blue, rest deep navy, crests orange → pale yellow
+# water: troughs cyan, rest deep slate, crests orange → yellow
 const ηlo, ηhi = -0.35, 1.0
-water = cgrad([hex("#A8DDF2"), hex("#1D5A96"), hex("#13305A"), hex("#E89A3C"), hex("#FBE58A")], [0, 0.2, (0 - ηlo) / (ηhi - ηlo), 0.62, 1])
+water = cgrad([CYAN, hex("#2B5372"), hex("#24344A"), ORANGE, YELLOW], [0, 0.2, (0 - ηlo) / (ηhi - ηlo), 0.62, 1])
 
 set_theme!(merge(Theme(backgroundcolor = BG, textcolor = FG, fontsize = 36,
                        Axis = (backgroundcolor = BG,),
@@ -184,7 +185,7 @@ function scene_spin()
     lines!(ax, [-8, 8], [0, 0]; color = DIM, linewidth = 2, linestyle = :dash)
     text!(ax, 7.8, 0.15; text = "equator", align = (:right, :bottom), color = DIM, fontsize = 30)
     text!(ax, -7.8, 4.3; text = "north", align = (:left, :top), color = YELLOW, fontsize = 34)
-    text!(ax, -7.8, -4.3; text = "south", align = (:left, :bottom), color = TEAL, fontsize = 34)
+    text!(ax, -7.8, -4.3; text = "south", align = (:left, :bottom), color = CYAN, fontsize = 34)
     text!(ax, 8.2, 4.8; text = "Earth's surface, flattened", align = (:right, :bottom), color = DIM, fontsize = 26)
 
     # moving things: turning rate ∝ sin(latitude) — clockwise in the north, anticlockwise in the south
@@ -203,7 +204,7 @@ function scene_spin()
     end
     north = [(-6.5, 3.3, 0.0), (-2.0, 1.1, 1.0π), (1.5, 1.4, 0.5π), (6.2, 3.2, -0.5π)]   # (x, y, heading)
     launches = [[(path(x, y, θ), 1.0 + 0.2i, YELLOW) for (i, (x, y, θ)) in enumerate(north)];
-                [(path(x, -y, -θ), 3.9 + 0.2i, TEAL) for (i, (x, y, θ)) in enumerate(north)]]
+                [(path(x, -y, -θ), 3.9 + 0.2i, CYAN) for (i, (x, y, θ)) in enumerate(north)]]
     for (pts, t₀, color) in launches
         m = @lift clamp(floor(Int, ($t - t₀) * fps) + 1, 0, length(pts))
         trail = @lift $m ≥ 2 ? pts[1:$m] : [Point2f(NaN, NaN)]
@@ -212,7 +213,7 @@ function scene_spin()
         scatter!(ax, head; color, markersize = 22)
     end
     text!(ax, 0.2, 4.0; text = "turns right", align = (:center, :center), color = @lift(withalpha(YELLOW, smooth(($t - 2.0) / 0.5))), fontsize = 32)
-    text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(TEAL, smooth(($t - 4.9) / 0.5))), fontsize = 32)
+    text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(CYAN, smooth(($t - 4.9) / 0.5))), fontsize = 32)
 
     captions!(fig, t, [(1, 0.0, 99, "But Earth spins. Anything moving across it gets nudged sideways:"),
                        (2, 1.3, 3.9, "to the right in the north…"),
@@ -230,18 +231,18 @@ function scene_coast()
                     azimuth = 0.5π + 0.2, elevation = 0.62)
     mesh!(ax, Rect3f(Vec3f(0, -2.5, -0.3), Vec3f(40, 2.5, 0.55)); color = SAND)
     water_surface!(ax, s.x, s.y, Z)
-    text!(ax, Point3f(37, -1.3, 0.3); text = "land", color = RGBf(0.25, 0.23, 0.19), fontsize = 36, align = (:center, :center))
+    text!(ax, Point3f(37, -1.3, 0.3); text = "land", color = BG, fontsize = 36, align = (:center, :center))
     text!(ax, Point3f(37, 9, 0); text = "ocean", color = DIM, fontsize = 36, align = (:center, :center))
 
     xh = @lift 8 + $τ                       # the crest moves at the wave speed (c = 1)
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.2, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3.5, 0.6, 1.25)), @lift(Point3f($xh + 3.5, 0.6, 1.25)), α₁; color = YELLOW, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0.6, 1.25)), @lift(Point3f($xh + 3.5, 0.6, 1.25)), α₁; color = GREEN, head = 0.9)
     text!(ax, @lift(Point3f($xh, 0.6, 1.3)); text = "water moves", align = (:center, :bottom), fontsize = 32,
-          color = @lift(withalpha(YELLOW, $α₁)))
-    arrow3!(ax, @lift(Point3f($xh, 6.0, 0.6)), @lift(Point3f($xh, 1.8, 0.6)), α₂; color = RED, head = 0.9)
+          color = @lift(withalpha(GREEN, $α₁)))
+    arrow3!(ax, @lift(Point3f($xh, 6.0, 0.6)), @lift(Point3f($xh, 1.8, 0.6)), α₂; color = PINK, head = 0.9)
     text!(ax, @lift(Point3f($xh, 6.3, 0.6)); text = "nudge from Earth's spin", align = (:center, :top), fontsize = 32,
-          color = @lift(withalpha(RED, $α₂)))
+          color = @lift(withalpha(PINK, $α₂)))
 
     captions!(fig, t, [(1, 0.0, 5.6, "Near a coast, the nudge pushes the moving water toward the shore."),
                        (1, 5.6, 99, "The shore pushes back, so the hump stays pressed against it…"),
@@ -263,22 +264,22 @@ function scene_equator()
     lines!(ax, equator_line; color = (FG, 0.6), linewidth = 2, linestyle = :dash)
     text!(ax, Point3f(59, 0, 0.05); text = "equator", align = (:right, :bottom), color = DIM, fontsize = 30)
     text!(ax, Point3f(1, 7.5, 0); text = "north", align = (:left, :center), color = YELLOW, fontsize = 32)
-    text!(ax, Point3f(1, -7.5, 0); text = "south", align = (:left, :center), color = TEAL, fontsize = 32)
+    text!(ax, Point3f(1, -7.5, 0); text = "south", align = (:left, :center), color = CYAN, fontsize = 32)
 
     xh = @lift 12 + $τ
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.4, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.3)), @lift(Point3f($xh + 3.5, 0, 1.3)), α₁; color = YELLOW, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.3)), @lift(Point3f($xh + 3.5, 0, 1.3)), α₁; color = GREEN, head = 0.9)
     text!(ax, @lift(Point3f($xh, 0, 1.38)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
-          color = @lift(withalpha(YELLOW, $α₁)))
+          color = @lift(withalpha(GREEN, $α₁)))
     # the nudges, drawn on the hump's trailing (west) flank so they don't cover the crest or its label
     xn = @lift $xh - 5.5
-    arrow3!(ax, @lift(Point3f($xn, 6.5, 0.3)), @lift(Point3f($xn, 2.0, 0.3)), α₂; color = RED, head = 0.9)
-    arrow3!(ax, @lift(Point3f($xn, -6.5, 0.3)), @lift(Point3f($xn, -2.0, 0.3)), α₂; color = RED, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xn, 6.5, 0.3)), @lift(Point3f($xn, 2.0, 0.3)), α₂; color = PINK, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xn, -6.5, 0.3)), @lift(Point3f($xn, -2.0, 0.3)), α₂; color = PINK, head = 0.9)
     text!(ax, @lift(Point3f($xn - 0.8, 5.0, 0.3)); text = "nudged right", align = (:right, :center), fontsize = 32,
-          color = @lift(withalpha(RED, $α₂)))
+          color = @lift(withalpha(PINK, $α₂)))
     text!(ax, @lift(Point3f($xn - 0.8, -5.0, 0.3)); text = "nudged left", align = (:right, :center), fontsize = 32,
-          color = @lift(withalpha(RED, $α₂)))
+          color = @lift(withalpha(PINK, $α₂)))
 
     captions!(fig, t, [(1, 0.0, 5.6, "At the equator the nudge flips: right on the north side, left on the south side."),
                        (1, 5.6, 99, "Both push the water back toward the equator: an invisible coast…"),
