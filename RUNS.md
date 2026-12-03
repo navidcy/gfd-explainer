@@ -45,3 +45,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-audio (mix) | 185825567.gadi-pbs | expresssr | 9fcc663 | STEPS=mix CLIP_DIR=render-audio | cancelled | deleted with the renders |
 | 2026-12-03 | explainer-audio-2 (plan) | 185827352.gadi-pbs | expresssr | f9d1fb2 | STEPS=plan SPEAKER=EBVS LENGTH_SCALE=0.9 | cancelled | user picked ZHAA |
 | 2026-12-03 | explainer-audio-zhaa (plan) | 185827581.gadi-pbs | expresssr | f9d1fb2 | STEPS=plan SPEAKER=ZHAA LENGTH_SCALE=0.9 | done | 75.4 s; stretch ≤1.12 except closing 1.52; 1.7 SU |
+| 2026-12-03 | explainer-render-zhaa | 185827923.gadi-pbs 185827924.gadi-pbs 185827925.gadi-pbs 185827926.gadi-pbs | expresssr | 327db7e | A title:pond:closing B turntable:spin C coast:equator D globe; STRETCH_FILE zhaa | done | all clips OK; 29.6 SU total (globe 22 min) |
+| 2026-12-03 | explainer-audio-zhaa (mix) | 185827927.gadi-pbs | expresssr | 327db7e | STEPS=mix CLIP_DIR=render-zhaa | done | kelvin_waves_explained_audio(_1080p).mp4, 75.4 s; 0.6 SU |
