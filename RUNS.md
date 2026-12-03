@@ -27,10 +27,10 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-render (A) | 185807888.gadi-pbs | expresssr | f0653a1 | SCENES=title:pond:spin:closing, afterok 185807887.gadi-pbs | done | clips kept; 3.2 SU, 4 min |
 | 2026-12-03 | explainer-render (B) | 185807889.gadi-pbs | expresssr | f0653a1 | SCENES=coast:equator, afterok 185807887.gadi-pbs | done | coast clip kept, equator superseded; 6.7 SU |
 | 2026-12-03 | explainer-render (C) | 185807890.gadi-pbs | expresssr | f0653a1 | SCENES=globe, afterok 185807887.gadi-pbs | done | superseded (label overlap); 17.7 SU |
-| 2026-12-03 | explainer-render-2 (equator) | 185815499.gadi-pbs | expresssr | f7ca986 | SCENES=equator | queued | label fix (≤24 SU) |
-| 2026-12-03 | explainer-render-2 (globe) | 185815500.gadi-pbs | expresssr | f7ca986 | SCENES=globe | queued | label fix (≤36 SU) |
+| 2026-12-03 | explainer-render-2 (equator) | 185815499.gadi-pbs | expresssr | f7ca986 | SCENES=equator | done | Computer Modern version, superseded by Gill Sans; 3.3 SU |
+| 2026-12-03 | explainer-render-2 (globe) | 185815500.gadi-pbs | expresssr | f7ca986 | SCENES=globe | done | Computer Modern version, superseded by Gill Sans; 18.9 SU |
 | 2026-12-03 | fetch-fonts | 185815942.gadi-pbs | copyq | f7ca986+dirty | Gillius ADF from CTAN → /g/data/v45/nc3020/fonts | done | fallback font; user then supplied GillSans.ttc (in fonts/gillsans, not in repo) |
 | 2026-12-03 | explainer-preview-gill | 185816152.gadi-pbs | expresssr | 52421c7 | PREVIEW=1, Gill Sans | done | Gill Sans + Monokai OK; equator label clipped (fixed in 251ff16 before renders started); 1.4 SU |
-| 2026-12-03 | explainer-render-gill (A) | 185816153.gadi-pbs | expresssr | 52421c7 | SCENES=title:pond:spin:closing, Gill Sans, afterok 185816152.gadi-pbs | queued | (≤24 SU) |
-| 2026-12-03 | explainer-render-gill (B) | 185816154.gadi-pbs | expresssr | 52421c7 | SCENES=coast:equator, Gill Sans, afterok 185816152.gadi-pbs | queued | (≤24 SU) |
-| 2026-12-03 | explainer-render-gill (C) | 185816155.gadi-pbs | expresssr | 52421c7 | SCENES=globe, Gill Sans, afterok 185816152.gadi-pbs | queued | (≤36 SU) |
+| 2026-12-03 | explainer-render-gill (A) | 185816153.gadi-pbs | expresssr | 52421c7 | SCENES=title:pond:spin:closing, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 2.6 SU |
+| 2026-12-03 | explainer-render-gill (B) | 185816154.gadi-pbs | expresssr | 52421c7 | SCENES=coast:equator, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 7.2 SU |
+| 2026-12-03 | explainer-render-gill (C) | 185816155.gadi-pbs | expresssr | 52421c7 | SCENES=globe, Gill Sans, afterok 185816152.gadi-pbs | done | Monokai palette; 19.4 SU → joined: kelvin_waves_explained.mp4 (58 s, 4K, 14.6 MB) + 1080p (3.8 MB) |
