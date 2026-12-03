@@ -185,7 +185,7 @@ function arc_arrow(c, r, θ₀, θ₁; head = 0.25r * 1.6)
     n = (-d[2], d[1])
     tip = [Point2f(p[1] - head * d[1] + 0.55head * n[1], p[2] - head * d[2] + 0.55head * n[2]), p,
            Point2f(p[1] - head * d[1] - 0.55head * n[1], p[2] - head * d[2] - 0.55head * n[2])]
-    return [arc; Point2f(NaN, NaN); tip]
+    return [arc; [Point2f(NaN, NaN)]; tip]
 end
 
 function scene_turntable()
