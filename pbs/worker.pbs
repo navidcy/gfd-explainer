@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q expresssr
+#PBS -l walltime=02:00:00
+#PBS -l ncpus=8
+#PBS -l mem=32GB
+#PBS -l jobfs=10GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+#
+# Persistent Julia worker for interactive-style prototyping (tools/worker.jl).
+# Drop scripts into $SANDBOX/*.jl; each is include()d in the same warm session
+# (outputs: *.log, *.done | *.failed). Stop early with: touch $SANDBOX/STOP
+#   qsub -o $SANDBOX/worker.out -e $SANDBOX/worker.err -v SANDBOX=$SANDBOX pbs/worker.pbs
+# Charged on walltime used (expresssr: 6 SU/core-h → 48 SU/h at 8 CPUs) — stop it when done.
+set -euo pipefail
+: "${SANDBOX:?pass SANDBOX with qsub -v}"
+export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
+export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIA_PKG_OFFLINE=true
+export LD_LIBRARY_PATH=$(tr ':' '\n' <<<"${LD_LIBRARY_PATH:-}" | grep -v '^/apps/cuda' | paste -sd: -)
+export JULIA_NUM_THREADS=$PBS_NCPUS
+mkdir -p "$SANDBOX"; rm -f "$SANDBOX/STOP"
+echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
+julia +1.13 --startup-file=no --project=. tools/worker.jl
+echo "finished $(date -Iseconds)"

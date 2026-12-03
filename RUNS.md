@@ -1,0 +1,22 @@
+# Runs
+
+One line per submitted job. Run dirs: /scratch/v46/nc3020/gfd-explainer/runs/<date>-<slug>/ (see run.yaml there).
+Kept results: /g/data/v46/nc3020/gfd-explainer/.
+
+| date | slug | job id | queue | sha | key params | status | notes |
+|------|------|--------|-------|-----|------------|--------|-------|
+| 2026-12-02 | setup-env | 185726451.gadi-pbs | copyq | ea769e6+dirty | — | cancelled | qdel: no JULIA_CPU_TARGET; superseded by setup-env-2 |
+| 2026-12-02 | sphere-yinyang-proto | 185726525.gadi-pbs | normal | d754feb | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start; superseded by sphere-yinyang-proto-2 |
+| 2026-12-02 | setup-env-2 | 185726704.gadi-pbs | copyq | 07c5f7a | JULIA_CPU_TARGET set | done (0.07 SU) | env OK; REPL stdlib precompile errors are harmless |
+| 2026-12-02 | sphere-yinyang-proto-2 | 185726705.gadi-pbs | normalsr | 07c5f7a | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel before start: moved to expresssr as sphere-yinyang-proto-3 |
+| 2026-12-02 | sphere-yinyang-proto-3 | 185726986.gadi-pbs | expresssr | f89f518 | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | failed | remapped_field(η): vertical size mismatch (η on top face) |
+| 2026-12-02 | sphere-yinyang-proto-4 | 185727731.gadi-pbs | expresssr | 4e6136c | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | failed | KernelFunctionOperation over windowed η: index intersection error |
+| 2026-12-02 | sphere-yinyang-proto-5 | 185727981.gadi-pbs | expresssr | 07a792e | RES=0.5 C=10 H=1000 NU=1000 IC=bump DAYS=60 | cancelled | qdel: superseded by worker (sandbox) run |
+| 2026-12-02 | worker | 185728035.gadi-pbs | expresssr | 4862d6d | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | used for scene 5a/5b prototyping; stopped for image rebuild |
+| 2026-12-02 | fetch-naturalearth | 185732415.gadi-pbs | copyq | 4862d6d+dirty | land 110m, 50m | done | downloaded OK, but compiled ~400 pkg images without JULIA_CPU_TARGET |
+| 2026-12-02 | rebuild-images | 185733266.gadi-pbs | copyq | 78eefc3 | FORCE_REBUILD=true | done (0.64 SU) | rebuild pkg images with JULIA_CPU_TARGET |
+| 2026-12-02 | worker-2 | 185733270.gadi-pbs | expresssr | d160121 | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | rendered scene 5b movie; stopped when idle |
+| 2026-12-02 | worker-3 | 185741641.gadi-pbs | expresssr | 3586cec | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | tripolar realistic run + movie; stopped when idle |
+| 2026-12-02 | worker-4 | 185749457.gadi-pbs | expresssr | c6beb4b | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | movie polish: kelvin_waves_earth.mp4 (3200×1800, 11 MB) + 1080p copy (2.5 MB) |
+| 2026-12-03 | sphere-tripolar-0p25 | 185792211.gadi-pbs | expresssr | 3fbb776 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 DAYS=60, 16 CPU | done | 0.25° tripolar run for the final movie; 146.4 SU, 1h31 |
+| 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | done | kelvin_waves_earth.mp4 at 0.25° (3200×1800, 12 MB) + 1080p (2.7 MB); 24.6 SU |

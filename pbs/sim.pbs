@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q expresssr
+#PBS -l walltime=01:00:00
+#PBS -l ncpus=8
+#PBS -l mem=32GB
+#PBS -l jobfs=10GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+#
+# Default queue is expresssr (fast turnaround for prototyping); production: qsub -q normalsr ...
+# Run a scene: scenes/$SCENE.jl, then scenes/plot_$SCENE.jl (unless RENDER=0). Submit from repo root:
+#   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err \
+#        -v RUN_DIR=$RUN_DIR,SCENE=sphere_idealized,RES=0.5,C=10 pbs/sim.pbs
+# All scene parameters are ENV vars read by the scene scripts; output goes to OUTDIR=$RUN_DIR.
+set -euo pipefail
+: "${RUN_DIR:?pass RUN_DIR with qsub -v}"
+: "${SCENE:?pass SCENE with qsub -v}"
+
+export PATH=/g/data/v45/nc3020/.julia/juliaup/bin:$PATH
+export JULIA_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIAUP_DEPOT_PATH=/g/data/v45/nc3020/.julia
+export JULIA_PKG_OFFLINE=true
+# Don't let the cuda module from ~/.bash_profile shadow CUDA.jl's libraries.
+export LD_LIBRARY_PATH=$(tr ':' '\n' <<<"${LD_LIBRARY_PATH:-}" | grep -v '^/apps/cuda' | paste -sd: -)
+export JULIA_NUM_THREADS=$PBS_NCPUS
+export OUTDIR=$RUN_DIR
+mkdir -p "$OUTDIR"
+
+echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
+echo "git $(git rev-parse HEAD) $(git status --porcelain | grep -q . && echo dirty || echo clean)"
+env | grep -E '^(SCENE|RES|C|H|NU|IC|DAYS|RENDER)=' || true
+
+julia +1.13 --startup-file=no --project=. scenes/${SCENE}.jl
+echo "simulation finished $(date -Iseconds)"
+if [[ "${RENDER:-1}" == 1 ]]; then
+  julia +1.13 --startup-file=no --project=. scenes/plot_${SCENE}.jl
+fi
+echo "finished $(date -Iseconds)"
