@@ -17,6 +17,7 @@
 #   RUN_DIR   outputs (required)
 #   VOICE     Piper voice model (.onnx)    (/g/data/v45/nc3020/tts/voices/en_US-l2arctic-medium.onnx)
 #   SPEAKER   speaker name or id for plan  (EBVS)
+#   LENGTH_SCALE  Piper speaking pace, < 1 faster (1.0)
 #   SPEAKERS  names for samples            (twelve L2-ARCTIC speakers)
 #   CLIP_DIR  rendered clips for mix       (RUN_DIR)
 #   VENV      Piper + numpy virtualenv     (/g/data/v45/nc3020/venvs/piper)
@@ -25,6 +26,7 @@ set -euo pipefail
 STEPS=${STEPS:-"plan"}
 VOICE=${VOICE:-/g/data/v45/nc3020/tts/voices/en_US-l2arctic-medium.onnx}
 SPEAKER=${SPEAKER:-EBVS}
+LENGTH_SCALE=${LENGTH_SCALE:-1.0}
 SPEAKERS=${SPEAKERS:-"ABA ZHAA BWC LXC ASI SVBI HKK YDCK EBVS NJS HQTV PNV"}
 CLIP_DIR=${CLIP_DIR:-$RUN_DIR}
 VENV=${VENV:-/g/data/v45/nc3020/venvs/piper}
@@ -44,7 +46,7 @@ for step in ${STEPS//:/ }; do   # space- or colon-separated (qsub -v cannot pass
         echo "$text" | "$VENV/bin/piper" -m "$VOICE" -s "$id" -f "$RUN_DIR/sample_$name.wav" 2>/dev/null && echo "sample_$name.wav (id $id)"
       done ;;
     plan)
-      $PY audio/make_audio.py plan --voice "$VOICE" --speaker "$SPEAKER" --out "$RUN_DIR" ;;
+      $PY audio/make_audio.py plan --voice "$VOICE" --speaker "$SPEAKER" --length_scale "$LENGTH_SCALE" --out "$RUN_DIR" ;;
     mix)
       for s in title pond turntable spin coast equator globe closing; do echo "file '$CLIP_DIR/explainer_clip_$s.mp4'"; done > "$RUN_DIR/explainer_clips.txt"
       ffmpeg -y -loglevel error -f concat -safe 0 -i "$RUN_DIR/explainer_clips.txt" -c copy -movflags +faststart "$RUN_DIR/kelvin_waves_explained.mp4"

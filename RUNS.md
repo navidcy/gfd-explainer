@@ -39,7 +39,7 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-debug-turntable | 185821593.gadi-pbs | expresssr | 434b119 | PREVIEW=1 SCENES=turntable | failed | OOM while building: arc_arrow vcat bug |
 | 2026-12-03 | explainer-debug-spin | 185821595.gadi-pbs | expresssr | 434b119 | PREVIEW=1 SCENES=spin | failed | OOM while building: arc_arrow vcat bug |
 | 2026-12-03 | explainer-preview-turntable-2 | 185822028.gadi-pbs | expresssr | d5d2b2b | PREVIEW=1 SCENES=turntable:spin | done | scenes OK; turntable arrowhead too big (fixed) |
-| 2026-12-03 | tts-l2arctic | 185825561.gadi-pbs | copyq | 9fcc663 | VOICES=en_US-l2arctic-medium | queued | non-native multi-speaker voice |
-| 2026-12-03 | explainer-audio (plan) | 185825562.gadi-pbs | expresssr | 9fcc663 | STEPS=samples:plan SPEAKER=EBVS | queued | 12 speaker samples, narration cues, stretch.txt |
-| 2026-12-03 | explainer-render-audio | 185825563.gadi-pbs 185825564.gadi-pbs 185825565.gadi-pbs 185825566.gadi-pbs | expresssr | 9fcc663 | SCENES A title:pond:closing B turntable:spin C coast:equator D globe; STRETCH_FILE | queued | v2 with turntable, timed to narration; ≤192 SU |
-| 2026-12-03 | explainer-audio (mix) | 185825567.gadi-pbs | expresssr | 9fcc663 | STEPS=mix CLIP_DIR=render-audio | queued | music + narration → kelvin_waves_explained_audio.mp4 |
+| 2026-12-03 | tts-l2arctic | 185825561.gadi-pbs | copyq | 9fcc663 | VOICES=en_US-l2arctic-medium | done | non-native multi-speaker voice |
+| 2026-12-03 | explainer-audio (plan) | 185825562.gadi-pbs | expresssr | 9fcc663 | STEPS=samples:plan SPEAKER=EBVS | done | narration 113 s: far too long; script trimmed |
+| 2026-12-03 | explainer-render-audio | 185825563.gadi-pbs 185825564.gadi-pbs 185825565.gadi-pbs 185825566.gadi-pbs | expresssr | 9fcc663 | SCENES A title:pond:closing B turntable:spin C coast:equator D globe; STRETCH_FILE | cancelled | held + deleted before start (narration too long) |
+| 2026-12-03 | explainer-audio (mix) | 185825567.gadi-pbs | expresssr | 9fcc663 | STEPS=mix CLIP_DIR=render-audio | cancelled | deleted with the renders |

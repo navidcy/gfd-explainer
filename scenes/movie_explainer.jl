@@ -175,8 +175,8 @@ function scene_pond()
     ax = water_axis(main[1, 1]; limits = (-10, 10, -10, 10, -0.4, 1.1), aspect = (1, 1, 0.5),
                     azimuth = @lift(1.25π + 0.05 * $t), elevation = 0.5)
     water_surface!(ax, s.x, s.y, Z)
-    captions!(fig, t, [(1, 0.0, 3.4, "Drop a hump of water into a still pond…"),
-                       (1, 3.4, 99, "…and it spreads out in rings, in every direction.")])
+    captions!(fig, t, [(1, 0.0, 3.4, "Drop a hump of water into a pond…"),
+                       (1, 3.4, 99, "…and it spreads out in rings.")])
     return fig, t, 7.0
 end
 
@@ -224,9 +224,9 @@ function scene_turntable()
         text!(ax, where; text = label, color = @lift(withalpha(GREEN, smooth(($t - t₀ - T + 0.2) / 0.5))), fontsize = 32,
               align = (:left, :center))
     end
-    captions!(fig, t, [(1, 0.0, 99, "Why a nudge? Roll a ball from the centre of a spinning turntable toward a friend."),
-                       (2, 2.4, 6.4, "Seen from above, the ball goes straight, and the friend is carried away."),
-                       (2, 6.4, 99, "To someone riding along, the ball curves to the right: the Coriolis effect.")])
+    captions!(fig, t, [(1, 0.0, 99, "Now roll a ball across a spinning turntable, toward a friend."),
+                       (2, 2.4, 6.4, "From above, the ball goes straight, and the friend is carried away."),
+                       (2, 6.4, 99, "But riding along, you see the ball curve right: the Coriolis effect.")])
     return fig, t, 12.0
 end
 
@@ -275,10 +275,10 @@ function scene_spin()
     text!(ax, 0.2, 4.0; text = "turns right", align = (:center, :center), color = @lift(withalpha(YELLOW, smooth(($t - 4.0) / 0.5))), fontsize = 32)
     text!(ax, 0.2, -4.0; text = "turns left", align = (:center, :center), color = @lift(withalpha(CYAN, smooth(($t - 6.2) / 0.5))), fontsize = 32)
 
-    captions!(fig, t, [(1, 0.0, 3.0, "Earth is a turntable too. Seen from above, the north turns anticlockwise…"),
-                       (2, 1.0, 3.0, "…and the south turns clockwise."),
-                       (1, 3.0, 99, "So moving water is nudged to the right in the north…"),
-                       (2, 5.2, 99, "…and to the left in the south.")])
+    captions!(fig, t, [(1, 0.0, 3.0, "Earth spins too: anticlockwise in the north…"),
+                       (2, 1.0, 3.0, "…clockwise in the south."),
+                       (1, 3.0, 99, "So moving water is nudged right in the north…"),
+                       (2, 5.2, 99, "…and left in the south.")])
     return fig, t, 9.0
 end
 
@@ -305,9 +305,9 @@ function scene_coast()
     text!(ax, @lift(Point3f($xh, 6.3, 0.6)); text = "nudge from Earth's spin", align = (:center, :top), fontsize = 32,
           color = @lift(withalpha(PINK, $α₂)))
 
-    captions!(fig, t, [(1, 0.0, 5.6, "Near a coast, the nudge pushes the moving water toward the shore."),
-                       (1, 5.6, 99, "The shore pushes back, so the hump stays pressed against it…"),
-                       (2, 7.0, 99, "…and slides along, always with the coast on its right.")])
+    captions!(fig, t, [(1, 0.0, 5.6, "Near a coast, the nudge pushes water toward the shore."),
+                       (1, 5.6, 99, "The shore pushes back…"),
+                       (2, 7.0, 99, "…so the hump slides along, with the coast on its right.")])
     return fig, t, 11.0
 end
 
@@ -342,9 +342,9 @@ function scene_equator()
     text!(ax, @lift(Point3f($xn - 0.8, -5.0, 0.3)); text = "nudged left", align = (:right, :center), fontsize = 32,
           color = @lift(withalpha(PINK, $α₂)))
 
-    captions!(fig, t, [(1, 0.0, 5.6, "At the equator the nudge flips: right on the north side, left on the south side."),
-                       (1, 5.6, 99, "Both push the water back toward the equator: an invisible coast…"),
-                       (2, 7.0, 99, "…that the hump races along, always eastward.")])
+    captions!(fig, t, [(1, 0.0, 5.6, "At the equator, the nudge flips sides."),
+                       (1, 5.6, 99, "Both push water back to the equator: an invisible coast…"),
+                       (2, 7.0, 99, "…and the hump races east.")])
     return fig, t, 11.0
 end
 
@@ -420,9 +420,9 @@ function scene_globe()
     lines!(ax, @lift(visible_coastlines(rings, $cam...)); color = RGBAf(0.1, 0.1, 0.1, 0.8), linewidth = 0.8)
     text!(fig.scene, Point2f(1880, 1050); text = "computer simulation (sped up)", fontsize = 28, color = DIM,
           align = (:right, :top), space = :pixel)
-    captions!(fig, t, [(1, 0.0, 5.6, "On the real Earth, a Kelvin wave crosses the Pacific along the equator…"),
-                       (1, 5.6, 99, "…reaches the Americas, and splits into two waves"),
-                       (2, 6.4, 99, "that hug the coasts, one heading north and one heading south.")])
+    captions!(fig, t, [(1, 0.0, 5.6, "On the real Earth, a Kelvin wave crosses the Pacific…"),
+                       (1, 5.6, 99, "…hits the Americas, and splits in two:"),
+                       (2, 6.4, 99, "one hugs the coast north, one south.")])
     return fig, t, 11.0
 end
 
@@ -431,7 +431,7 @@ function scene_closing()
     t = Observable(0.0)
     Label(fig[1, 1], "Real Kelvin waves take about two months to cross the Pacific."; fontsize = 50,
           color = @lift(fg(smooth(($t - 0.3) / 0.6))), tellwidth = false)
-    Label(fig[2, 1], "They help carry the warmth of El Niño from one side to the other."; fontsize = 50,
+    Label(fig[2, 1], "They help carry El Niño's warmth eastward."; fontsize = 50,
           color = @lift(fg(smooth(($t - 1.5) / 0.6))), tellwidth = false)
     Label(fig[3, 1], "Simulated with Oceananigans.jl and NumericalEarth.jl  ·  relief: ETOPO 2022  ·  coastlines: Natural Earth";
           fontsize = 26, color = @lift(withalpha(DIM, smooth(($t - 2.6) / 0.6))), tellwidth = false)
