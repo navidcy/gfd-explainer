@@ -17,6 +17,7 @@
 #   SCENES     subset of scenes to render, separated by "," or ":" (all)
 #   PREVIEW    1: save three stills per scene instead of clips                        (0)
 #   STRETCH    per-scene time stretch, "scene=factor:scene=factor" (from audio/make_audio.py plan) ("")
+#   STRETCH_FILE  file holding that string (stretch.txt written by audio/make_audio.py plan)
 #   FPS        frames per second                                                      (30)
 #   NE_SCALE   NaturalEarth coastline scale for the globe                             (50)
 #   CONCAT     1: join this job's clips into kelvin_waves_explained.mp4 (0 when scenes are split over jobs) (1)
@@ -43,7 +44,9 @@ sim_dir   = get(ENV, "SIM_DIR", outdir)
 globe_dir = get(ENV, "GLOBE_DIR", outdir)
 scenes    = split(get(ENV, "SCENES", "title,pond,turntable,spin,coast,equator,globe,closing"), r"[,:]")
 # per-scene slow-down so the narration fits, e.g. "coast=1.12:globe=1.3" (audio/make_audio.py plan prints it)
-stretch = Dict(String(k) => parse(Float64, v) for (k, v) in (split(kv, "=") for kv in split(get(ENV, "STRETCH", ""), ":") if !isempty(kv)))
+stretch_spec = haskey(ENV, "STRETCH_FILE") ? strip(read(ENV["STRETCH_FILE"], String)) : get(ENV, "STRETCH", "")
+stretch = Dict(String(k) => parse(Float64, v) for (k, v) in (split(kv, "=") for kv in split(stretch_spec, ":") if !isempty(kv)))
+isempty(stretch) || @info "time stretch per scene: $(stretch)"
 preview   = get(ENV, "PREVIEW", "0") == "1"
 fps       = parse(Int, get(ENV, "FPS", "30"))
 ne_scale  = parse(Int, get(ENV, "NE_SCALE", "50"))

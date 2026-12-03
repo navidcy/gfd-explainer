@@ -79,14 +79,28 @@ def trim(x, threshold=1e-3):
     return x[loud[0]:loud[-1] + 1] if len(loud) else x
 
 
+def resolve_speaker(voice, speaker):
+    """Speaker id for a multi-speaker voice, from a name in the voice's speaker_id_map or an integer."""
+    if speaker is None:
+        return 0
+    if str(speaker).isdigit():
+        return int(speaker)
+    ids = json.loads(Path(voice + ".json").read_text()).get("speaker_id_map", {})
+    if speaker not in ids:
+        raise SystemExit(f"speaker {speaker!r} not in {sorted(ids)}")
+    return ids[speaker]
+
+
 def plan(args):
     out = Path(args.out)
     cues_dir = out / "cues"
     cues_dir.mkdir(parents=True, exist_ok=True)
+    speaker = resolve_speaker(args.voice, args.speaker)
     durations = []
     for k, (scene, _, text) in enumerate(CUES):
         wav = cues_dir / f"cue{k:02d}_{scene}.wav"
-        subprocess.run([args.piper, "-m", args.voice, "-f", str(wav), "--length_scale", str(args.length_scale)],
+        subprocess.run([args.piper, "-m", args.voice, "-f", str(wav), "-s", str(speaker),
+                        "--length-scale", str(args.length_scale)],
                        input=text.encode(), check=True, capture_output=True)
         durations.append(len(trim(read_wav(wav))) / RATE)
 
@@ -112,13 +126,15 @@ def plan(args):
         t += stretches[scene] * duration
     cues = [{"wav": str(cues_dir / f"cue{k:02d}_{CUES[k][0]}.wav"), "scene": CUES[k][0], "text": CUES[k][2],
              "start": offsets[CUES[k][0]] + st, "duration": durations[k]} for k, st in placements]
-    plan = {"voice": args.voice, "length_scale": args.length_scale, "stretch": stretches,
+    plan = {"voice": args.voice, "speaker": args.speaker, "speaker_id": speaker, "length_scale": args.length_scale, "stretch": stretches,
             "offsets": offsets, "total": t, "cues": cues}
     (out / "plan.json").write_text(json.dumps(plan, indent=1))
     for c in cues:
         print(f"{c['start']:6.2f}–{c['start'] + c['duration']:6.2f}  {c['scene']:8s} {c['text']}")
     print(f"total {t:.1f} s")
-    print("STRETCH=" + ":".join(f"{k}={v}" for k, v in stretches.items()))
+    stretch = ":".join(f"{k}={v}" for k, v in stretches.items())
+    (out / "stretch.txt").write_text(stretch + "\n")
+    print("STRETCH=" + stretch)
 
 
 def music(boundaries, total, seed=1):
@@ -211,6 +227,7 @@ if __name__ == "__main__":
     a.add_argument("--out", required=True)
     a.add_argument("--piper", default="/g/data/v45/nc3020/venvs/piper/bin/piper")
     a.add_argument("--length_scale", type=float, default=1.0, help="> 1 speaks more slowly")
+    a.add_argument("--speaker", default=None, help="speaker name or id for multi-speaker voices")
     b = sub.add_parser("mix")
     b.add_argument("--out", required=True)
     b.add_argument("--video", required=True)

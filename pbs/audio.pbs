@@ -1,0 +1,58 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q expresssr
+#PBS -l walltime=00:30:00
+#PBS -l ncpus=8
+#PBS -l mem=32GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+#
+# Narration and music for the explainer (audio/make_audio.py). STEPS, space-separated, in order:
+#   samples  read one sentence with each of SPEAKERS (multi-speaker voice) → sample_<name>.wav
+#   plan     narrate every cue, work out per-scene time stretch → cues/, plan.json, stretch.txt
+#   mix      join CLIP_DIR's clips in scene order → kelvin_waves_explained.mp4, synthesize music,
+#            mix with the narration → kelvin_waves_explained_audio.mp4 (+ 1080p copy)
+#   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err -v RUN_DIR=$RUN_DIR,STEPS="plan" pbs/audio.pbs
+#
+#   RUN_DIR   outputs (required)
+#   VOICE     Piper voice model (.onnx)    (/g/data/v45/nc3020/tts/voices/en_US-l2arctic-medium.onnx)
+#   SPEAKER   speaker name or id for plan  (EBVS)
+#   SPEAKERS  names for samples            (twelve L2-ARCTIC speakers)
+#   CLIP_DIR  rendered clips for mix       (RUN_DIR)
+#   VENV      Piper + numpy virtualenv     (/g/data/v45/nc3020/venvs/piper)
+set -euo pipefail
+: "${RUN_DIR:?pass RUN_DIR with qsub -v}"
+STEPS=${STEPS:-"plan"}
+VOICE=${VOICE:-/g/data/v45/nc3020/tts/voices/en_US-l2arctic-medium.onnx}
+SPEAKER=${SPEAKER:-EBVS}
+SPEAKERS=${SPEAKERS:-"ABA ZHAA BWC LXC ASI SVBI HKK YDCK EBVS NJS HQTV PNV"}
+CLIP_DIR=${CLIP_DIR:-$RUN_DIR}
+VENV=${VENV:-/g/data/v45/nc3020/venvs/piper}
+module load python3/3.12.1 ffmpeg/4.3.1
+PY=$VENV/bin/python
+mkdir -p "$RUN_DIR"
+echo "job $PBS_JOBID started $(date -Iseconds); steps: $STEPS; voice $(basename $VOICE) speaker $SPEAKER"
+echo "git $(git rev-parse HEAD) $(git status --porcelain | grep -q . && echo dirty || echo clean)"
+
+for step in $STEPS; do
+  case $step in
+    samples)
+      text="Earth spins. Anything moving across it gets nudged sideways: to the right in the north, and to the left in the south."
+      for name in $SPEAKERS; do
+        id=$($PY -c "import json,sys; print(json.load(open(sys.argv[1]))['speaker_id_map'].get(sys.argv[2], ''))" "$VOICE.json" "$name")
+        [ -n "$id" ] || { echo "no speaker $name"; continue; }
+        echo "$text" | "$VENV/bin/piper" -m "$VOICE" -s "$id" -f "$RUN_DIR/sample_$name.wav" 2>/dev/null && echo "sample_$name.wav (id $id)"
+      done ;;
+    plan)
+      $PY audio/make_audio.py plan --voice "$VOICE" --speaker "$SPEAKER" --out "$RUN_DIR" ;;
+    mix)
+      for s in title pond turntable spin coast equator globe closing; do echo "file '$CLIP_DIR/explainer_clip_$s.mp4'"; done > "$RUN_DIR/explainer_clips.txt"
+      ffmpeg -y -loglevel error -f concat -safe 0 -i "$RUN_DIR/explainer_clips.txt" -c copy -movflags +faststart "$RUN_DIR/kelvin_waves_explained.mp4"
+      $PY audio/make_audio.py mix --out "$RUN_DIR" --video "$RUN_DIR/kelvin_waves_explained.mp4"
+      ffmpeg -y -loglevel error -i "$RUN_DIR/kelvin_waves_explained_audio.mp4" -vf scale=1920:1080:flags=lanczos \
+             -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart "$RUN_DIR/kelvin_waves_explained_audio_1080p.mp4"
+      ls -la "$RUN_DIR"/*.mp4 ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done
+echo "finished $(date -Iseconds)"
