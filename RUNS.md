@@ -43,3 +43,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-audio (plan) | 185825562.gadi-pbs | expresssr | 9fcc663 | STEPS=samples:plan SPEAKER=EBVS | done | narration 113 s: far too long; script trimmed |
 | 2026-12-03 | explainer-render-audio | 185825563.gadi-pbs 185825564.gadi-pbs 185825565.gadi-pbs 185825566.gadi-pbs | expresssr | 9fcc663 | SCENES A title:pond:closing B turntable:spin C coast:equator D globe; STRETCH_FILE | cancelled | held + deleted before start (narration too long) |
 | 2026-12-03 | explainer-audio (mix) | 185825567.gadi-pbs | expresssr | 9fcc663 | STEPS=mix CLIP_DIR=render-audio | cancelled | deleted with the renders |
+| 2026-12-03 | explainer-audio-2 (plan) | 185827352.gadi-pbs | expresssr | f9d1fb2 | STEPS=plan SPEAKER=EBVS LENGTH_SCALE=0.9 | cancelled | user picked ZHAA |
+| 2026-12-03 | explainer-audio-zhaa (plan) | 185827581.gadi-pbs | expresssr | f9d1fb2 | STEPS=plan SPEAKER=ZHAA LENGTH_SCALE=0.9 | queued | user's narrator pick |
