@@ -18,5 +18,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-02 | worker-2 | 185733270.gadi-pbs | expresssr | d160121 | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | rendered scene 5b movie; stopped when idle |
 | 2026-12-02 | worker-3 | 185741641.gadi-pbs | expresssr | 3586cec | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | tripolar realistic run + movie; stopped when idle |
 | 2026-12-02 | worker-4 | 185749457.gadi-pbs | expresssr | c6beb4b | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | movie polish: kelvin_waves_earth.mp4 (3200×1800, 11 MB) + 1080p copy (2.5 MB) |
-| 2026-12-03 | sphere-tripolar-0p25 | 185792211.gadi-pbs | expresssr | 3fbb776 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 DAYS=60, 16 CPU | queued | 0.25° tripolar run for the final movie (≤384 SU) |
-| 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | queued | kelvin_waves_earth.mp4 at 0.25° (≤96 SU) |
+| 2026-12-03 | sphere-tripolar-0p25 | 185792211.gadi-pbs | expresssr | 3fbb776 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 DAYS=60, 16 CPU | done | 0.25° tripolar run for the final movie; 146.4 SU, 1h31 |
+| 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | done | kelvin_waves_earth.mp4 at 0.25° (3200×1800, 12 MB) + 1080p (2.7 MB); 24.6 SU |
