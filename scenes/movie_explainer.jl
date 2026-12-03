@@ -17,6 +17,7 @@
 #   PREVIEW    1: save three stills per scene instead of clips                        (0)
 #   FPS        frames per second                                                      (30)
 #   NE_SCALE   NaturalEarth coastline scale for the globe                             (50)
+#   CONCAT     1: join this job's clips into kelvin_waves_explained.mp4 (0 when scenes are split over jobs) (1)
 #   ETOPO_DIR  directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
 
 using Oceananigans
@@ -115,8 +116,8 @@ function frame(s::Sim, τ)
     return (1 - w) .* s.η[:, :, n] .+ w .* s.η[:, :, n+1]
 end
 
-function water_axis(position; limits, aspect, azimuth, elevation)
-    ax = Axis3(position; limits, aspect, azimuth, elevation, protrusions = 0, viewmode = :fit)
+function water_axis(position; limits, aspect, azimuth, elevation, viewmode = :fitzoom)
+    ax = Axis3(position; limits, aspect, azimuth, elevation, protrusions = 0, viewmode)
     hidedecorations!(ax)
     hidespines!(ax)
     return ax
@@ -131,7 +132,7 @@ function scene_title()
     hump = [exp(-(xi^2 + yi^2) / 2) for xi in x, yi in y]
     Z = @lift smooth(($t - 0.4) / 2) .* hump
     ax = water_axis(main[1, 1]; limits = (-10, 10, -10, 10, -0.4, 1.1), aspect = (1, 1, 0.35),
-                    azimuth = @lift(1.2π + 0.06 * $t), elevation = 0.42)
+                    azimuth = @lift(1.2π + 0.06 * $t), elevation = 0.42, viewmode = :fit)
     water_surface!(ax, x, y, Z)
     Label(main[1, 1], "Kelvin waves"; fontsize = 110, valign = :top, padding = (0, 0, 0, 40), tellwidth = false,
           tellheight = false, color = @lift(fg(smooth(($t - 0.6) / 0.8))))
@@ -207,20 +208,21 @@ function scene_coast()
     t = Observable(0.0)
     τ = @lift 24 * smooth(($t - 0.8) / 9.6)^0.9
     Z = @lift frame(s, $τ)
-    ax = water_axis(main[1, 1]; limits = (0, 40, -2.5, 12, -0.3, 1.3), aspect = (2.8, 1, 0.33),
-                    azimuth = 0.5π + 0.22, elevation = 0.42)
-    mesh!(ax, Rect3f(Vec3f(0, -2.5, -0.3), Vec3f(40, 2.5, 0.9)); color = SAND)
+    ax = water_axis(main[1, 1]; limits = (0, 40, -2.5, 12, -0.3, 1.3), aspect = (2.8, 1, 0.4),
+                    azimuth = 0.5π + 0.2, elevation = 0.62)
+    mesh!(ax, Rect3f(Vec3f(0, -2.5, -0.3), Vec3f(40, 2.5, 0.55)); color = SAND)
     water_surface!(ax, s.x, s.y, Z)
-    text!(ax, Point3f(36, -1.3, 0.62); text = "land", color = BG, fontsize = 34, align = (:center, :bottom))
+    text!(ax, Point3f(37, -1.3, 0.3); text = "land", color = RGBf(0.25, 0.23, 0.19), fontsize = 36, align = (:center, :center))
+    text!(ax, Point3f(37, 9, 0); text = "ocean", color = DIM, fontsize = 36, align = (:center, :center))
 
     xh = @lift 8 + $τ                       # the crest moves at the wave speed (c = 1)
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.2, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3, 0.8, 1.15)), @lift(Point3f($xh + 3, 0.8, 1.15)), α₁; color = YELLOW)
-    text!(ax, @lift(Point3f($xh, 0.8, 1.25)); text = "water moves", align = (:center, :bottom), fontsize = 30,
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0.6, 1.25)), @lift(Point3f($xh + 3.5, 0.6, 1.25)), α₁; color = YELLOW, head = 0.9)
+    text!(ax, @lift(Point3f($xh, 0.6, 1.3)); text = "water moves", align = (:center, :bottom), fontsize = 32,
           color = @lift(withalpha(YELLOW, $α₁)))
-    arrow3!(ax, @lift(Point3f($xh, 4.6, 0.9)), @lift(Point3f($xh, 1.4, 0.9)), α₂; color = RED)
-    text!(ax, @lift(Point3f($xh, 4.8, 0.9)); text = "nudge", align = (:center, :bottom), fontsize = 30,
+    arrow3!(ax, @lift(Point3f($xh, 6.0, 0.6)), @lift(Point3f($xh, 1.8, 0.6)), α₂; color = RED, head = 0.9)
+    text!(ax, @lift(Point3f($xh, 6.3, 0.6)); text = "nudge from Earth's spin", align = (:center, :top), fontsize = 32,
           color = @lift(withalpha(RED, $α₂)))
 
     captions!(fig, t, [(1, 0.0, 5.6, "Near a coast, the nudge pushes the moving water toward the shore."),
@@ -235,8 +237,8 @@ function scene_equator()
     t = Observable(0.0)
     τ = @lift 30 * smooth(($t - 0.8) / 9.6)^0.9
     Z = @lift frame(s, $τ)
-    ax = water_axis(main[1, 1]; limits = (0, 60, -8, 8, -0.3, 1.3), aspect = (3.6, 1, 0.33),
-                    azimuth = -0.5π + 0.18, elevation = 0.45)
+    ax = water_axis(main[1, 1]; limits = (0, 60, -8, 8, -0.3, 1.3), aspect = (3.6, 1, 0.4),
+                    azimuth = -0.5π + 0.15, elevation = 0.65)
     water_surface!(ax, s.x, s.y, Z)
     j₀ = argmin(abs.(s.y))
     equator_line = @lift [Point3f(x, 0, $Z[i, j₀] + 0.01) for (i, x) in enumerate(s.x)]
@@ -248,14 +250,14 @@ function scene_equator()
     xh = @lift 12 + $τ
     α₁ = @lift window($t, 1.0, 99)
     α₂ = @lift window($t, 2.4, 99)
-    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.15)), @lift(Point3f($xh + 3.5, 0, 1.15)), α₁; color = YELLOW)
+    arrow3!(ax, @lift(Point3f($xh - 3.5, 0, 1.15)), @lift(Point3f($xh + 3.5, 0, 1.15)), α₁; color = YELLOW, head = 0.9)
     text!(ax, @lift(Point3f($xh, 0, 1.25)); text = "water moves east", align = (:center, :bottom), fontsize = 30,
           color = @lift(withalpha(YELLOW, $α₁)))
-    arrow3!(ax, @lift(Point3f($xh, 5.5, 0.35)), @lift(Point3f($xh, 1.8, 0.35)), α₂; color = RED)
-    arrow3!(ax, @lift(Point3f($xh, -5.5, 0.35)), @lift(Point3f($xh, -1.8, 0.35)), α₂; color = RED)
-    text!(ax, @lift(Point3f($xh + 0.6, 4.6, 0.35)); text = "nudged right", align = (:left, :center), fontsize = 28,
+    arrow3!(ax, @lift(Point3f($xh, 6.0, 0.4)), @lift(Point3f($xh, 2.0, 0.4)), α₂; color = RED, head = 0.9)
+    arrow3!(ax, @lift(Point3f($xh, -6.0, 0.4)), @lift(Point3f($xh, -2.0, 0.4)), α₂; color = RED, head = 0.9)
+    text!(ax, @lift(Point3f($xh + 1.0, 5.0, 0.4)); text = "nudged right", align = (:left, :center), fontsize = 32,
           color = @lift(withalpha(RED, $α₂)))
-    text!(ax, @lift(Point3f($xh + 0.6, -4.6, 0.35)); text = "nudged left", align = (:left, :center), fontsize = 28,
+    text!(ax, @lift(Point3f($xh + 1.0, -5.0, 0.4)); text = "nudged left", align = (:left, :center), fontsize = 32,
           color = @lift(withalpha(RED, $α₂)))
 
     captions!(fig, t, [(1, 0.0, 5.6, "At the equator the nudge flips: right on the north side, left on the south side."),
@@ -334,7 +336,7 @@ function scene_globe()
     ax = globe!(main[1, 1], @lift($cam[1]), @lift($cam[2]); width = 860)
     mesh!(ax, vertices, faces; color = @lift(colors($d)), shading = NoShading)
     lines!(ax, @lift(visible_coastlines(rings, $cam...)); color = RGBAf(0.1, 0.1, 0.1, 0.8), linewidth = 0.8)
-    Label(main[1, 1], "computer simulation (sped up)"; fontsize = 26, color = DIM, halign = :right, valign = :top,
+    Label(fig[1, 1], "computer simulation (sped up)"; fontsize = 28, color = DIM, halign = :right, valign = :top,
           tellwidth = false, tellheight = false, padding = (0, 40, 0, 20))
     captions!(fig, t, [(1, 0.0, 5.6, "On the real Earth, a Kelvin wave crosses the Pacific along the equator…"),
                        (1, 5.6, 99, "…reaches the Americas, and splits into two waves"),
@@ -387,7 +389,7 @@ for name in scenes
     end
 end
 
-if !preview && length(clips) > 1
+if !preview && length(clips) > 1 && get(ENV, "CONCAT", "1") == "1"
     list = joinpath(outdir, "explainer_clips.txt")
     write(list, join(["file '$(c)'" for c in clips], "\n"))
     movie = joinpath(outdir, "kelvin_waves_explained.mp4")
