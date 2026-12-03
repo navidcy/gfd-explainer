@@ -23,7 +23,10 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | explainer-sims | 185806341.gadi-pbs | expresssr | 00dbcf3 | SCENE=explainer_sims (pond, coast, equator; c=f=1) | done | small runs for the public explainer; 1.1 SU |
 | 2026-12-03 | explainer-preview | 185806342.gadi-pbs | expresssr | 00dbcf3 | SCENE=movie_explainer PREVIEW=1, afterok 185806341.gadi-pbs | failed | title, pond, spin stills OK; arrows crashed (abstract Point3 vector); 2.1 SU |
 | 2026-12-03 | explainer-preview-2 | 185807270.gadi-pbs | expresssr | ccb7dea | SCENE=movie_explainer PREVIEW=1 (all but title) | done | coast/equator too small, globe label overlap; 2.3 SU |
-| 2026-12-03 | explainer-preview-3 | 185807887.gadi-pbs | expresssr | f0653a1 | PREVIEW=1 SCENES=pond:coast:equator:globe | queued | check zoomed 3D scenes (≤24 SU) |
-| 2026-12-03 | explainer-render (A) | 185807888.gadi-pbs | expresssr | f0653a1 | SCENES=title:pond:spin:closing, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
-| 2026-12-03 | explainer-render (B) | 185807889.gadi-pbs | expresssr | f0653a1 | SCENES=coast:equator, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
-| 2026-12-03 | explainer-render (C) | 185807890.gadi-pbs | expresssr | f0653a1 | SCENES=globe, afterok 185807887.gadi-pbs | queued | explainer clips (≤96 SU) |
+| 2026-12-03 | explainer-preview-3 | 185807887.gadi-pbs | expresssr | f0653a1 | PREVIEW=1 SCENES=pond:coast:equator:globe | done | coast OK; equator labels overlap, globe label overlap; 2.1 SU |
+| 2026-12-03 | explainer-render (A) | 185807888.gadi-pbs | expresssr | f0653a1 | SCENES=title:pond:spin:closing, afterok 185807887.gadi-pbs | done | clips kept; 3.2 SU, 4 min |
+| 2026-12-03 | explainer-render (B) | 185807889.gadi-pbs | expresssr | f0653a1 | SCENES=coast:equator, afterok 185807887.gadi-pbs | done | coast clip kept, equator superseded; 6.7 SU |
+| 2026-12-03 | explainer-render (C) | 185807890.gadi-pbs | expresssr | f0653a1 | SCENES=globe, afterok 185807887.gadi-pbs | done | superseded (label overlap); 17.7 SU |
+| 2026-12-03 | explainer-render-2 (equator) | 185815499.gadi-pbs | expresssr | f7ca986 | SCENES=equator | queued | label fix (≤24 SU) |
+| 2026-12-03 | explainer-render-2 (globe) | 185815500.gadi-pbs | expresssr | f7ca986 | SCENES=globe | queued | label fix (≤36 SU) |
+| 2026-12-03 | fetch-fonts | 185815942.gadi-pbs | copyq | f7ca986+dirty | Gillius ADF from CTAN → /g/data/v45/nc3020/fonts | queued | free Gill Sans-style font (≤0.5 SU) |

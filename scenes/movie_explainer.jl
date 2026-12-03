@@ -19,6 +19,10 @@
 #   NE_SCALE   NaturalEarth coastline scale for the globe                             (50)
 #   CONCAT     1: join this job's clips into kelvin_waves_explained.mp4 (0 when scenes are split over jobs) (1)
 #   ETOPO_DIR  directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
+#   FONT       font file for all text (first found of: Gill Sans in FONT_DIR, Gillius ADF in
+#              FONT_DIR, else Makie's Computer Modern)
+#   FONT_BOLD  bold font file (matching bold of FONT when found)
+#   FONT_DIR   where to look for fonts                                          (/g/data/v45/nc3020/fonts)
 
 using Oceananigans
 using Oceananigans.Units
@@ -43,6 +47,20 @@ etopo_dir = get(ENV, "ETOPO_DIR", "/g/data/v45/nc3020/.julia/scratchspaces/03760
 
 CairoMakie.activate!(px_per_unit = 1)
 
+# ---- font: Gill Sans if we have a copy, else the free Gillius ADF (in the style of Gill Sans) ----
+font_dir = get(ENV, "FONT_DIR", "/g/data/v45/nc3020/fonts")
+function find_font(patterns)
+    isdir(font_dir) || return nothing
+    for pattern in patterns, (root, _, files) in walkdir(font_dir), f in files
+        occursin(pattern, f) && return joinpath(root, f)
+    end
+    return nothing
+end
+font_regular = get(ENV, "FONT", something(find_font([r"^GillSans\.tt[fc]$"i, r"^GilliusADF-Regular\.otf$"i]), ""))
+font_bold = get(ENV, "FONT_BOLD", something(find_font([r"^GillSans-?Bold\.tt[fc]$"i, r"^GilliusADF-Bold\.otf$"i]), font_regular))
+font_theme = isempty(font_regular) ? theme_latexfonts() : Theme(fonts = (; regular = font_regular, bold = font_bold))
+@info "font: " * (isempty(font_regular) ? "Computer Modern (Makie)" : font_regular)
+
 # ---- look ------------------------------------------------------------------------------
 const BG     = RGBf(0.055, 0.06, 0.075)
 const FG     = RGBf(0.93, 0.93, 0.93)
@@ -61,7 +79,7 @@ water = cgrad([hex("#A8DDF2"), hex("#1D5A96"), hex("#13305A"), hex("#E89A3C"), h
 set_theme!(merge(Theme(backgroundcolor = BG, textcolor = FG, fontsize = 36,
                        Axis = (backgroundcolor = BG,),
                        Axis3 = (xypanelvisible = false, xzpanelvisible = false, yzpanelvisible = false)),
-                 theme_latexfonts()))
+                 font_theme))
 
 smooth(x) = (c = clamp(x, 0, 1); c^2 * (3 - 2c))
 window(t, t₀, t₁; τ = 0.35) = min(smooth((t - t₀) / τ), smooth((t₁ - t) / τ))
