@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -P v46
+#PBS -q copyq
+#PBS -l walltime=01:00:00
+#PBS -l ncpus=1
+#PBS -l mem=8GB
+#PBS -l jobfs=10GB
+#PBS -l storage=gdata/v45+gdata/v46+scratch/v46
+#PBS -l wd
+#
+# Offline text-to-speech for the explainer narration (copyq: needs internet for the install).
+# Installs Piper (open-source neural TTS) and numpy into their own virtualenv, downloads voices from
+# huggingface.co/rhasspy/piper-voices, and reads one sentence with each voice so we can pick.
+#   qsub -o $RUN_DIR/pbs.out -e $RUN_DIR/pbs.err -v RUN_DIR=$RUN_DIR pbs/setup_tts.pbs
+#
+#   RUN_DIR   where the voice samples go (required)
+#   VENV      virtualenv                       (/g/data/v45/nc3020/venvs/piper)
+#   VOICE_DIR voice models                     (/g/data/v45/nc3020/tts/voices)
+#   VOICES    space-separated voice names      (six English voices, see below)
+set -euo pipefail
+: "${RUN_DIR:?pass RUN_DIR with qsub -v}"
+VENV=${VENV:-/g/data/v45/nc3020/venvs/piper}
+VOICE_DIR=${VOICE_DIR:-/g/data/v45/nc3020/tts/voices}
+VOICES=${VOICES:-"en_GB-alan-medium en_GB-northern_english_male-medium en_GB-cori-high en_GB-jenny_dioco-medium en_US-ryan-high en_US-lessac-high"}
+export TMPDIR=$PBS_JOBFS
+echo "job $PBS_JOBID started $(date -Iseconds)"
+
+module load python3/3.12.1
+if ! "$VENV/bin/piper" --help >/dev/null 2>&1; then
+    [ -d "$VENV" ] || python3 -m venv "$VENV"
+    "$VENV/bin/python" -m pip install --quiet --no-cache-dir piper-tts numpy
+fi
+"$VENV/bin/python" -m pip show piper-tts | grep -E "^(Name|Version)"
+
+mkdir -p "$VOICE_DIR" "$RUN_DIR"
+base=https://huggingface.co/rhasspy/piper-voices/resolve/main
+for v in $VOICES; do
+    IFS=- read -r lang name quality <<<"$v"
+    family=${lang%%_*}
+    for ext in onnx onnx.json; do
+        f="$VOICE_DIR/$v.$ext"
+        [ -s "$f" ] || curl -fsSL -o "$f" "$base/$family/$lang/$name/$quality/$v.$ext" || { echo "could not fetch $v.$ext"; rm -f "$f"; }
+    done
+done
+ls -la "$VOICE_DIR"
+
+text="Earth spins. Anything moving across it gets nudged sideways: to the right in the north, and to the left in the south."
+for v in $VOICES; do
+    [ -s "$VOICE_DIR/$v.onnx" ] || continue
+    echo "$text" | "$VENV/bin/piper" -m "$VOICE_DIR/$v.onnx" -f "$RUN_DIR/sample_$v.wav" && echo "sample_$v.wav"
+done
+ls -la "$RUN_DIR"
+echo "finished $(date -Iseconds)"
