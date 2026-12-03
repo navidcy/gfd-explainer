@@ -178,7 +178,7 @@ function scene_pond()
 end
 
 "2D arrow along a circular arc: centre c, radius r, from angle θ₀ to θ₁ (θ₁ > θ₀: anticlockwise)."
-function arc_arrow(c, r, θ₀, θ₁; head = 0.25r * 1.6)
+function arc_arrow(c, r, θ₀, θ₁; head = min(0.12, 0.4r))
     arc = [Point2f(c[1] + r * cos(θ), c[2] + r * sin(θ)) for θ in range(θ₀, θ₁, length = 40)]
     p = arc[end]
     d = sign(θ₁ - θ₀) .* (-sin(θ₁), cos(θ₁))                 # direction of travel at the tip
