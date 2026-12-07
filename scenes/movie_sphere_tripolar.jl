@@ -198,7 +198,7 @@ else
       (11, "Into the Weddell Sea and around the Antarctic Peninsula…"),
       (18, "…past the Ross Sea…"),
       (23, "…and back where it started: one lap of Antarctica in about $lap_days days"),
-      (32, "Lap after lap, the wave keeps hugging the coast")]]
+      (32, "Lap after lap the wave keeps hugging the coast; only a small eddy stays behind where it started")]]
 end
 caption(t) = captions[searchsortedlast(first.(captions), t)][2]
 
