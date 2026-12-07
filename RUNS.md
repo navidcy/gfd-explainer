@@ -20,10 +20,14 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-02 | worker-4 | 185749457.gadi-pbs | expresssr | c6beb4b | 8 CPU, 10 h, SANDBOX=/scratch/v46/nc3020/gfd-explainer/sandbox | stopped | movie polish: kelvin_waves_earth.mp4 (3200×1800, 11 MB) + 1080p copy (2.5 MB) |
 | 2026-12-03 | sphere-tripolar-0p25 | 185792211.gadi-pbs | expresssr | 3fbb776 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 DAYS=60, 16 CPU | done | 0.25° tripolar run for the final movie; 146.4 SU, 1h31 |
 | 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | done | kelvin_waves_earth.mp4 at 0.25° (3200×1800, 12 MB) + 1080p (2.7 MB); 24.6 SU |
-| 2026-12-07 | sphere-tripolar-0p25-norotation | 186213975.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 ROTATING=0 DAYS=60 | queued | same as 0.25° movie run, no rotation; ≤240 SU |
-| 2026-12-07 | sphere-tripolar-0p25-antarctic | 186213976.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=southern LON0=140 LAT0=-63 SIGMA_KM=300 DAYS=60 | queued | Southern Ocean hump → Antarctic Kelvin wave; ≤240 SU |
+| 2026-12-07 | sphere-tripolar-0p25-norotation | 186213975.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 ROTATING=0 DAYS=60 | done | 1 h 17 min, 123 SU |
+| 2026-12-07 | sphere-tripolar-0p25-antarctic | 186213976.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=southern LON0=140 LAT0=-63 SIGMA_KM=300 DAYS=60 | done | 1 h 38 min, 156 SU; eddy stays, coastal Kelvin wave laps Antarctica westward in ~24 days |
 | 2026-12-07 | movie-antarctic-codetest | 186214016.gadi-pbs | expresssr | 54aee17 | CASE=antarctic PREVIEW on the 12-03 run's data | done | code paths OK; pole hole + map size fixed; 2.6 SU |
-| 2026-12-07 | movie-norotation-preview | 186215162.gadi-pbs | expresssr | a8dd0fb | CASE=norotation PREVIEW (10 frames) | queued | to write captions/camera; ≤30 SU |
-| 2026-12-07 | movie-antarctic-preview | 186215163.gadi-pbs | expresssr | a8dd0fb | CASE=antarctic PREVIEW (10 frames) | queued | to write captions/camera; ≤30 SU |
+| 2026-12-07 | movie-norotation-preview | 186215162.gadi-pbs | expresssr | a8dd0fb | CASE=norotation PREVIEW (10 frames) | done | 3.5 SU |
+| 2026-12-07 | movie-antarctic-preview | 186215163.gadi-pbs | expresssr | a8dd0fb | CASE=antarctic PREVIEW (10 frames) | done | 3.4 SU |
 | 2026-12-07 | movie-tide-gauge-codetest | 186216556.gadi-pbs | expresssr | 50a0efd | PREVIEW on the 12-03 rotating run | done | map misaligned north of ~20°N (grid not lat-lon); 2.4 SU |
-| 2026-12-07 | movie-tide-gauge-codetest-2 | 186217702.gadi-pbs | expresssr | e5e42b0 | PREVIEW, real cell coordinates | queued | ≤30 SU |
+| 2026-12-07 | movie-tide-gauge-codetest-2 | 186217702.gadi-pbs | expresssr | e5e42b0 | PREVIEW, real cell coordinates | done | map + gauges right; 1.6 SU |
+| 2026-12-07 | movie: sphere-tripolar-0p25-norotation | 186221437.gadi-pbs | expresssr | 67d0dd6 | CASE=norotation | queued | kelvin_waves_earth_norotation.mp4; ≤90 SU |
+| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic | 186221438.gadi-pbs | expresssr | 67d0dd6 | CASE=antarctic CRANGE=0.3 FPS=10 | queued | kelvin_waves_antarctica.mp4; ≤90 SU |
+| 2026-12-07 | movie-tide-gauges | 186221439.gadi-pbs | expresssr | 67d0dd6 | DATA_DIR=12-03 0.25° run, NOROT_DIR=norotation, FPS=10 | queued | kelvin_waves_tide_gauges.mp4; ≤90 SU |
+| 2026-12-07 | movies-1080p | 186221440.gadi-pbs | expresssr | 67d0dd6 | ffmpeg 1080p copies of the three movies | queued | afterok on the three; ≤8 SU |
