@@ -25,4 +25,5 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-07 | movie-antarctic-codetest | 186214016.gadi-pbs | expresssr | 54aee17 | CASE=antarctic PREVIEW on the 12-03 run's data | done | code paths OK; pole hole + map size fixed; 2.6 SU |
 | 2026-12-07 | movie-norotation-preview | 186215162.gadi-pbs | expresssr | a8dd0fb | CASE=norotation PREVIEW (10 frames) | queued | to write captions/camera; ≤30 SU |
 | 2026-12-07 | movie-antarctic-preview | 186215163.gadi-pbs | expresssr | a8dd0fb | CASE=antarctic PREVIEW (10 frames) | queued | to write captions/camera; ≤30 SU |
-| 2026-12-07 | movie-tide-gauge-codetest | 186216556.gadi-pbs | expresssr | 50a0efd | PREVIEW on the 12-03 rotating run | queued | tide-gauge layout test; ≤30 SU |
+| 2026-12-07 | movie-tide-gauge-codetest | 186216556.gadi-pbs | expresssr | 50a0efd | PREVIEW on the 12-03 rotating run | done | map misaligned north of ~20°N (grid not lat-lon); 2.4 SU |
+| 2026-12-07 | movie-tide-gauge-codetest-2 | 186217702.gadi-pbs | expresssr | e5e42b0 | PREVIEW, real cell coordinates | queued | ≤30 SU |
