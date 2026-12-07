@@ -27,7 +27,7 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-07 | movie-antarctic-preview | 186215163.gadi-pbs | expresssr | a8dd0fb | CASE=antarctic PREVIEW (10 frames) | done | 3.4 SU |
 | 2026-12-07 | movie-tide-gauge-codetest | 186216556.gadi-pbs | expresssr | 50a0efd | PREVIEW on the 12-03 rotating run | done | map misaligned north of ~20°N (grid not lat-lon); 2.4 SU |
 | 2026-12-07 | movie-tide-gauge-codetest-2 | 186217702.gadi-pbs | expresssr | e5e42b0 | PREVIEW, real cell coordinates | done | map + gauges right; 1.6 SU |
-| 2026-12-07 | movie: sphere-tripolar-0p25-norotation | 186221437.gadi-pbs | expresssr | 67d0dd6 | CASE=norotation | queued | kelvin_waves_earth_norotation.mp4; ≤90 SU |
-| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic | 186221438.gadi-pbs | expresssr | 67d0dd6 | CASE=antarctic CRANGE=0.3 FPS=10 | queued | kelvin_waves_antarctica.mp4; ≤90 SU |
-| 2026-12-07 | movie-tide-gauges | 186221439.gadi-pbs | expresssr | 67d0dd6 | DATA_DIR=12-03 0.25° run, NOROT_DIR=norotation, FPS=10 | queued | kelvin_waves_tide_gauges.mp4; ≤90 SU |
-| 2026-12-07 | movies-1080p | 186221440.gadi-pbs | expresssr | 67d0dd6 | ffmpeg 1080p copies of the three movies | queued | afterok on the three; ≤8 SU |
+| 2026-12-07 | movie: sphere-tripolar-0p25-norotation | 186221437.gadi-pbs | expresssr | 67d0dd6 | CASE=norotation | done | kelvin_waves_earth_norotation(_1080p).mp4; 28.5 SU |
+| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic | 186221438.gadi-pbs | expresssr | 67d0dd6 | CASE=antarctic CRANGE=0.3 FPS=10 | done | kelvin_waves_antarctica(_1080p).mp4; 22.4 SU |
+| 2026-12-07 | movie-tide-gauges | 186221439.gadi-pbs | expresssr | 67d0dd6 | DATA_DIR=12-03 0.25° run, NOROT_DIR=norotation, FPS=10 | done | kelvin_waves_tide_gauges(_1080p).mp4; no-rotation San Diego peak 0.43 on day 10 vs 1.39 on day 22.8; 8.4 SU |
+| 2026-12-07 | movies-1080p | 186221440.gadi-pbs | expresssr | 67d0dd6 | ffmpeg 1080p copies of the three movies | done | 0.15 SU |
