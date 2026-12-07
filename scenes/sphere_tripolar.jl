@@ -19,6 +19,7 @@
 #   ROTATING  1: rotating Earth; 0: no Coriolis force at all  (1)
 #   DAYS   simulated time, days                 (60)
 #   CFL    gravity-wave CFL number for Δt       (0.3)
+#   OUTPUT_HOURS  output interval, hours        (6)
 #   OUTDIR output directory                     (".")
 #   ETOPO_DIR directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
 
@@ -42,6 +43,7 @@ days_sim = getenv("DAYS", 60.0)
 σ_km     = getenv("SIGMA_KM", 300.0)
 rotating = getenv("ROTATING", 1) == 1
 cfl      = getenv("CFL", 0.3)
+out_h    = getenv("OUTPUT_HOURS", 6.0)
 IC       = get(ENV, "IC", "kelvin")
 outdir   = get(ENV, "OUTDIR", ".")
 etopo_dir = get(ENV, "ETOPO_DIR", "/g/data/v45/nc3020/.julia/scratchspaces/0376089a-ecfe-4b0e-a64f-9c555d74d754/ETOPO")
@@ -117,6 +119,8 @@ elseif IC == "southern"
     dist(λ, φ) = R / 1e3 * acos(clamp(sind(φ) * sind(φ₀) + cosd(φ) * cosd(φ₀) * cosd(λ - λ₀), -1, 1))
     ηs(λ, φ, z) = exp(-dist(λ, φ)^2 / 2σ_km^2)
     set!(model, η = ηs)
+    # the hump may straddle the coast: no water on land
+    interior(model.free_surface.displacement, :, :, 1) .*= .!land
 elseif IC == "bump"
     ηb(λ, φ, z) = exp(-(Δλ₀(λ)^2 + φ^2) / 2σ^2)
     set!(model, η = ηb)
@@ -152,7 +156,7 @@ add_callback!(simulation, copy_surface!, IterationInterval(1))
 
 simulation.output_writers[:native] = JLD2Writer(model, (; η);
                                                 filename = joinpath(outdir, "sphere_tripolar.jld2"),
-                                                schedule = TimeInterval(6hours),
+                                                schedule = TimeInterval(out_h * hours),
                                                 overwrite_files = true)
 
 run!(simulation)
