@@ -152,7 +152,10 @@ end
 # ---- camera path and captions -----------------------------------------------------------
 # (day, azimuth°, elevation°): the camera follows the leading wave around the world.
 keyframes = if case == "antarctic"
-    [(0, 140, -35), (6, 125, -55), (60, 125 - 360, -55)]   # provisional: set from the Hovmöller
+    # look at the hump, then drop under Antarctica and follow the coastal wave west (~15°/day:
+    # one lap in ~24 days, read off the coastal Hovmöller)
+    [(0, 140, -35), (4, 95, -65), (9.5, 10, -65), (12.5, -60, -65), (18, -150, -65), (24, -220, -65),
+     (36, -400, -65), (48, -580, -65), (60, -760, -65)]
 else
     [(0, 165, 5), (12, 230, 8), (17, 265, 15), (27, 280, 28), (34, 318, 10),
      (42, 358, 2), (50, 390, -5), (60, 430, 0)]
@@ -162,7 +165,8 @@ smoothstep(x) = x^2 * (3 - 2x)
 function camera(t)
     k = clamp(searchsortedlast(first.(keyframes), t), 1, length(keyframes) - 1)
     (t0, a0, e0), (t1, a1, e1) = keyframes[k], keyframes[k+1]
-    s = smoothstep(clamp((t - t0) / (t1 - t0), 0, 1))
+    x = clamp((t - t0) / (t1 - t0), 0, 1)
+    s = case == "antarctic" && t0 >= 4 ? x : smoothstep(x)   # steady turn while following the wave
     return deg2rad(a0 + s * (a1 - a0)), deg2rad(e0 + s * (e1 - e0))
 end
 
@@ -176,10 +180,20 @@ title, captions = if case == "rotating"
      (52, "Meanwhile the reflected Rossby waves drift slowly west across the Pacific")]
 elseif case == "norotation"
     "The same wave on an Earth that does not spin",
-    [(0,  "Same start as before, but with no rotation there is no Coriolis force")]   # provisional
+    [(0,  "Same start as before, but this Earth does not spin: no Coriolis force"),
+     (3,  "Nothing holds the wave to the equator: it spreads out in a widening ring"),
+     (12, "It splashes onto the whole American coast at once, and bounces back"),
+     (22, "No wave hugs the coast: the water just sloshes back and forth across the Pacific"),
+     (34, "Without Earth's spin, nothing guides the wave around the world")]
 else
     "A Kelvin wave around Antarctica",
-    [(0,  "A hump of water in the Southern Ocean, off East Antarctica")]              # provisional
+    [(0,  "A hump of water in the Southern Ocean, just off East Antarctica"),
+     (3,  "Most of it stays put: Earth's spin turns the hump into a slowly turning eddy"),
+     (6,  "Where it touches the coast, a Kelvin wave peels off and runs west, with the coast on its left"),
+     (11, "Into the Weddell Sea and around the Antarctic Peninsula…"),
+     (18, "…past the Ross Sea…"),
+     (23, "…and back where it started: one lap of Antarctica in about 24 days"),
+     (32, "Lap after lap, the wave keeps hugging the coast")]
 end
 caption(t) = captions[searchsortedlast(first.(captions), t)][2]
 

@@ -94,8 +94,13 @@ captions = [(0, "Tide gauges along the Americas, waiting for the wave from the w
             (gal.peak_day - 2, @sprintf("Day %.0f: the wave reaches the Galápagos, on the equator", gal.peak_day)),
             (sd.peak_day - 1, @sprintf("Day %.0f: it reaches San Diego, %.0f days after the Galápagos, running north along the coast",
                                        sd.peak_day, sd.peak_day - gal.peak_day)),
-            (sd.peak_day + 6, isnothing(norot) ? "At each place the sea rises for a few days, then settles back" :
-                              "On an Earth that did not spin (dashed), almost nothing would reach San Diego")]
+            (sd.peak_day + 4, "The sea rises for a few days, dips below normal, then settles: the visit lasts about two weeks")]
+if !isnothing(norot)
+    ratio = maximum(abs, norot) / maximum(abs, sd.series)
+    push!(captions, (sd.peak_day + 14, ratio < 0.6 ?
+          @sprintf("On an Earth that did not spin (dashed), San Diego's sea level would swing only %.0f%% as much", 100ratio) :
+          "Dashed: the same wave on an Earth that does not spin"))
+end
 caption(t) = captions[searchsortedlast(first.(captions), t)][2]
 
 # ---- figure ------------------------------------------------------------------------------
