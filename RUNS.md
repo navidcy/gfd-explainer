@@ -31,5 +31,6 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-07 | movie: sphere-tripolar-0p25-antarctic | 186221438.gadi-pbs | expresssr | 67d0dd6 | CASE=antarctic CRANGE=0.3 FPS=10 | done | kelvin_waves_antarctica(_1080p).mp4; 22.4 SU |
 | 2026-12-07 | movie-tide-gauges | 186221439.gadi-pbs | expresssr | 67d0dd6 | DATA_DIR=12-03 0.25° run, NOROT_DIR=norotation, FPS=10 | done | kelvin_waves_tide_gauges(_1080p).mp4; no-rotation San Diego peak 0.43 on day 10 vs 1.39 on day 22.8; 8.4 SU |
 | 2026-12-07 | movies-1080p | 186221440.gadi-pbs | expresssr | 67d0dd6 | ffmpeg 1080p copies of the three movies | done | 0.15 SU |
-| 2026-12-07 | sphere-tripolar-0p25-antarctic-c40 | 186234422.gadi-pbs | expresssr | d1b87bc | C=40 DAYS=20 IC=southern LAT0=-67 SIGMA_KM=300 OUTPUT_HOURS=2 | queued | Antarctic redo: hump on the coast, L_d ~ hump size |
-| 2026-12-07 | movie-antarctic-c40-preview | 186234482.gadi-pbs | expresssr | 5f562db | CASE=antarctic C=40 CRANGE=0.4 PREVIEW (11 frames) | queued | after the c40 run |
+| 2026-12-07 | sphere-tripolar-0p25-antarctic-c40 | 186234422.gadi-pbs | expresssr | d1b87bc | C=40 DAYS=20 IC=southern LAT0=-67 SIGMA_KM=300 OUTPUT_HOURS=2 | done | 2 h 18 min, 222 SU; most of the hump becomes a coastal Kelvin wave, lap ~6 days, small eddy left |
+| 2026-12-07 | movie-antarctic-c40-preview | 186234482.gadi-pbs | expresssr | 5f562db | CASE=antarctic C=40 CRANGE=0.4 PREVIEW (11 frames) | done | looks right; 4 SU |
+| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic-c40 | 186240771.gadi-pbs (+ 1080p 186240772.gadi-pbs) | expresssr | 214d236 | CASE=antarctic C=40 CRANGE=0.4 FPS=10 | queued | kelvin_waves_antarctica(_1080p).mp4 |
