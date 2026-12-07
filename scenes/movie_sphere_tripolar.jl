@@ -61,6 +61,7 @@ land = grid.immersed_boundary.bottom_height[1:Nx, 1:Ny, 1] .>= 0
 crange = getenv("CRANGE", 0.5)   # the initial wave has amplitude 1 (the model is linear)
 
 rings = land_rings(ne_scale)
+rings = [filter(p -> p[2] > -85, r) for r in rings]   # NaturalEarth's Antarctica ring runs along the pole
 @info "NaturalEarth $(ne_scale)m land: $(length(rings)) rings"
 
 # ---- colours ---------------------------------------------------------------------
@@ -110,9 +111,16 @@ for j in 1:Ny, i in 1:Nx
     faces[2q]   = Makie.GLTriangleFace(v + 1, v + 3, v + 4)
 end
 
+# The grid stops at 80°S: close the hole over the pole (inside Antarctica) with an ice cap, part of
+# the same mesh so that CairoMakie depth-sorts it with the rest of the globe.
+cap0 = length(vertices)
+push!(vertices, Point3f(0, 0, -1))
+append!(vertices, [corner(i, 1) for i in 1:Nx+1])
+append!(faces, [Makie.GLTriangleFace(cap0 + 1, cap0 + 1 + i, cap0 + 2 + i) for i in 1:Nx])
+
 function cell_colors(n)
     η = interior(η_series[n], :, :, 1)
-    colors = Vector{RGBAf}(undef, 4Nx * Ny)
+    colors = fill(RGBAf(ice.r, ice.g, ice.b, 1), length(vertices))
     for j in 1:Ny, i in 1:Nx
         col = land[i, j] ? land_colors[i, j] : ocean_color(η[i, j])
         v = 4((i + (j - 1) * Nx) - 1)
@@ -220,6 +228,7 @@ if case == "antarctic"
         end
         push!(polar_coast, gap)
     end
+    poly!(map_ax, Circle(Point2f(0, 0), 90 + φf[1, 1]); color = ice)
     lines!(map_ax, polar_coast; color = RGBAf(0.1, 0.1, 0.1, 0.8), linewidth = 0.6)
     for φc_ in (-60, φ_edge)
         lines!(map_ax, [polar_xy(λ, φc_) for λ in 0:2:360]; color = (:white, 0.25), linewidth = 0.8, linestyle = :dot)
@@ -273,6 +282,7 @@ Colorbar(fig[4, 2]; colormap = ocean_cmap, colorrange = (-crange, crange), verti
 colsize!(fig.layout, 1, Fixed(800))
 rowgap!(fig.layout, 6)
 rowgap!(fig.layout, 1, 30)   # keep the globe clear of the caption
+case == "antarctic" && rowsize!(fig.layout, 2, Auto(1.8))   # the polar map is square: give it more height
 
 preview = get(ENV, "PREVIEW", "")
 if isempty(preview)
