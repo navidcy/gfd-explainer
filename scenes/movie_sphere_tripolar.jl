@@ -151,11 +151,15 @@ end
 
 # ---- camera path and captions -----------------------------------------------------------
 # (day, azimuth°, elevation°): the camera follows the leading wave around the world.
+ts = 10 / c                    # Antarctic timeline: times below are for c = 10 m/s
+lap_days = round(Int, 24ts)
 keyframes = if case == "antarctic"
-    # look at the hump, then drop under Antarctica and follow the coastal wave west (~15°/day:
-    # one lap in ~24 days, read off the coastal Hovmöller)
-    [(0, 140, -35), (4, 95, -65), (9.5, 10, -65), (12.5, -60, -65), (18, -150, -65), (24, -220, -65),
-     (36, -400, -65), (48, -580, -65), (60, -760, -65)]
+    # look at the hump, then drop under Antarctica and follow the coastal wave west. For c = 10 m/s
+    # the wave goes ~15°/day (one lap in ~24 days, read off the coastal Hovmöller); the Kelvin wave
+    # speed is c, so all times scale with 10/c.
+    [(ts * t, a, e) for (t, a, e) in
+     [(0, 140, -35), (4, 95, -65), (9.5, 10, -65), (12.5, -60, -65), (18, -150, -65), (24, -220, -65),
+      (36, -400, -65), (48, -580, -65), (60, -760, -65), (72, -940, -65), (84, -1120, -65)]]
 else
     [(0, 165, 5), (12, 230, 8), (17, 265, 15), (27, 280, 28), (34, 318, 10),
      (42, 358, 2), (50, 390, -5), (60, 430, 0)]
@@ -166,7 +170,7 @@ function camera(t)
     k = clamp(searchsortedlast(first.(keyframes), t), 1, length(keyframes) - 1)
     (t0, a0, e0), (t1, a1, e1) = keyframes[k], keyframes[k+1]
     x = clamp((t - t0) / (t1 - t0), 0, 1)
-    s = case == "antarctic" && t0 >= 4 ? x : smoothstep(x)   # steady turn while following the wave
+    s = case == "antarctic" && t0 >= 4ts ? x : smoothstep(x)   # steady turn while following the wave
     return deg2rad(a0 + s * (a1 - a0)), deg2rad(e0 + s * (e1 - e0))
 end
 
@@ -187,13 +191,14 @@ elseif case == "norotation"
      (34, "Without Earth's spin, nothing guides the wave around the world")]
 else
     "A Kelvin wave around Antarctica",
-    [(0,  "A hump of water in the Southern Ocean, just off East Antarctica"),
-     (3,  "Most of it stays put: Earth's spin turns the hump into a slowly turning eddy"),
-     (6,  "Where it touches the coast, a Kelvin wave peels off and runs west, with the coast on its left"),
-     (11, "Into the Weddell Sea and around the Antarctic Peninsula…"),
-     (18, "…past the Ross Sea…"),
-     (23, "…and back where it started: one lap of Antarctica in about 24 days"),
-     (32, "Lap after lap, the wave keeps hugging the coast")]
+    [(ts * t, txt) for (t, txt) in
+     [(0,  "A hump of water piled up against the coast of East Antarctica"),
+      (3,  "Earth's spin steers the water left, into the coast: the coast pushes back"),
+      (6,  "So the hump slides along the coast, running west with the coast on its left: a Kelvin wave"),
+      (11, "Into the Weddell Sea and around the Antarctic Peninsula…"),
+      (18, "…past the Ross Sea…"),
+      (23, "…and back where it started: one lap of Antarctica in about $lap_days days"),
+      (32, "Lap after lap, the wave keeps hugging the coast")]]
 end
 caption(t) = captions[searchsortedlast(first.(captions), t)][2]
 
