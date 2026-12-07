@@ -20,7 +20,7 @@
 #   NE_SCALE  NaturalEarth scale for coastlines / map land: 110 or 50 (50)
 #   DAYS_PLOT last day to plot (Inf: all saved output)
 #   FPS       frames per second (15)
-#   PREVIEW   comma-separated frame numbers: save those frames as PNGs instead of the movie ("")
+#   PREVIEW   comma- or colon-separated frame numbers: save those frames as PNGs instead of the movie ("")
 #   ETOPO_DIR directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
 
 using Oceananigans
@@ -283,7 +283,7 @@ if isempty(preview)
         frame[] = n
     end
 else
-    for n in parse.(Int, split(preview, ","))
+    for n in parse.(Int, split(preview, r"[,:]"))
         update_map!(n)
         frame[] = n
         save(joinpath(outdir, @sprintf("%s_frame%03d.png", case, n)), fig)

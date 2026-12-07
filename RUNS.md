@@ -22,3 +22,4 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-03 | sphere-tripolar-0p25 (movie) | 185792212.gadi-pbs | expresssr | 3fbb776 | SCENE=movie_sphere_tripolar NE_SCALE=50, afterok 185792211.gadi-pbs | done | kelvin_waves_earth.mp4 at 0.25° (3200×1800, 12 MB) + 1080p (2.7 MB); 24.6 SU |
 | 2026-12-07 | sphere-tripolar-0p25-norotation | 186213975.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=kelvin LON0=160 ROTATING=0 DAYS=60 | queued | same as 0.25° movie run, no rotation; ≤240 SU |
 | 2026-12-07 | sphere-tripolar-0p25-antarctic | 186213976.gadi-pbs | expresssr | 20533d2 | RES=0.25 C=10 NU=1000 IC=southern LON0=140 LAT0=-63 SIGMA_KM=300 DAYS=60 | queued | Southern Ocean hump → Antarctic Kelvin wave; ≤240 SU |
+| 2026-12-07 | movie-antarctic-codetest | 186214016.gadi-pbs | expresssr | 54aee17 | CASE=antarctic PREVIEW on the 12-03 run's data | queued | code test only |
