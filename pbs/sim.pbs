@@ -29,7 +29,7 @@ mkdir -p "$OUTDIR"
 
 echo "job $PBS_JOBID on $(hostname) started $(date -Iseconds)"
 echo "git $(git rev-parse HEAD) $(git status --porcelain | grep -q . && echo dirty || echo clean)"
-env | grep -E '^(SCENE|RES|C|H|NU|IC|DAYS|RENDER)=' || true
+env | grep -E '^(SCENE|RES|C|H|NU|IC|DAYS|RENDER|ROTATING|LON0|LAT0|SIGMA_KM|CASE)=' || true
 
 julia +1.13 --startup-file=no --project=. scenes/${SCENE}.jl
 echo "simulation finished $(date -Iseconds)"
