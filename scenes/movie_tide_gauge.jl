@@ -17,7 +17,7 @@
 
 using Oceananigans
 using Oceananigans.Units
-using Oceananigans.Grids: λnode, φnode
+using Oceananigans.Grids: λnode, φnode, λnodes, φnodes
 using CairoMakie
 using NaturalEarth
 using Printf
@@ -42,11 +42,14 @@ tdays = times ./ days
 Nx, Ny = size(grid, 1), size(grid, 2)
 land = grid.immersed_boundary.bottom_height[1:Nx, 1:Ny, 1] .>= 0
 
-# the grid is latitude-longitude south of 55°N
-φrow = [φnode(1, j, 1, ugrid, Center(), Center(), Center()) for j in 1:Ny]
-jmax = findlast(<(54), φrow)
-λrow = [mod(λnode(i, 1, 1, ugrid, Center(), Center(), Center()), 360) for i in 1:Nx]
-order = sortperm(λrow)
+# Cell centres and corners. The tripolar grid is not latitude-longitude in the north, so use the
+# real coordinates (longitudes wrapped to [λcut, λcut + 360), with the cut outside the Pacific view).
+λcut = 60
+wrap(λ) = mod(λ - λcut, 360) + λcut
+λc = [wrap(λnode(i, j, 1, ugrid, Center(), Center(), Center())) for i in 1:Nx, j in 1:Ny]
+φc = [φnode(i, j, 1, ugrid, Center(), Center(), Center()) for i in 1:Nx, j in 1:Ny]
+λf = wrap.(λnodes(ugrid, Face(), Face(); with_halos = true)[1:Nx+1, 1:Ny+1])
+φf = φnodes(ugrid, Face(), Face(); with_halos = true)[1:Nx+1, 1:Ny+1]
 
 # ---- tide gauges: nearest wet cell to each place ---------------------------------------
 stations = [("San Francisco", -122.5, 37.8, RGBf(0.98, 0.15, 0.45)),
@@ -57,11 +60,11 @@ stations = [("San Francisco", -122.5, 37.8, RGBf(0.98, 0.15, 0.45)),
 highlight = "San Diego"
 
 function nearest_wet(λ, φ)
-    λ = mod(λ, 360)
+    λ = wrap(λ)
     best, ij = Inf, (0, 0)
-    for j in 1:jmax, i in 1:Nx
+    for j in 1:Ny, i in 1:Nx
         land[i, j] && continue
-        d = (mod(λrow[i] - λ + 180, 360) - 180)^2 * cosd(φ)^2 + (φrow[j] - φ)^2
+        d = (λc[i, j] - λ)^2 * cosd(φ)^2 + (φc[i, j] - φ)^2
         d < best && ((best, ij) = (d, (i, j)))
     end
     return ij
@@ -70,9 +73,9 @@ end
 gauges = map(stations) do (name, λ, φ, color)
     i, j = nearest_wet(λ, φ)
     series = [η_series[n][i, j, 1] for n in 1:Nt]
-    @info @sprintf("%-14s cell (%d, %d) at %.2f°E %.2f°N, peak η = %.3f on day %.1f",
-                   name, i, j, λrow[i], φrow[j], maximum(series), tdays[argmax(series)])
-    (; name, λ = mod(λ, 360), φ, color, series, peak_day = tdays[argmax(series)], peak = maximum(series))
+    @info @sprintf("%-14s cell (%d, %d) at %.2f°E %.2f°N, peak η = %.3f on day %.1f, min η = %.3f",
+                   name, i, j, λc[i, j], φc[i, j], maximum(series), tdays[argmax(series)], minimum(series))
+    (; name, λ = wrap(λ), φ, color, series, peak_day = tdays[argmax(series)], peak = maximum(series))
 end
 
 norot = nothing
@@ -114,11 +117,32 @@ map_ax = Axis(fig[2, 1]; aspect = DataAspect(), limits = ((125, 290), (-45, 54))
               xticks = (150:30:270, ["150°E", "180°", "150°W", "120°W", "90°W"]), yticks = -40:20:40,
               ytickformat = vs -> [@sprintf("%d°", v) for v in vs], title = "sea-surface height")
 map_land = RGBf(0.62, 0.58, 0.48)
-ηmap = @lift begin
-    η = interior(η_series[$frame], :, 1:jmax, 1)
-    [land[i, j] ? NaN : η[i, j] for i in order, j in 1:jmax]
+# cells inside the view, drawn as quads at their real corners
+view = (120, 295, -48, 56)
+cells = [(i, j) for j in 1:Ny, i in 1:Nx
+         if view[1] <= λc[i, j] <= view[2] && view[3] <= φc[i, j] <= view[4] &&
+            maximum(λf[i:i+1, j:j+1]) - minimum(λf[i:i+1, j:j+1]) < 10]
+map_vertices = Vector{Point2f}(undef, 4length(cells))
+map_faces = Vector{Makie.GLTriangleFace}(undef, 2length(cells))
+for (q, (i, j)) in enumerate(cells)
+    v = 4(q - 1)
+    map_vertices[v+1], map_vertices[v+2] = Point2f(λf[i, j], φf[i, j]), Point2f(λf[i+1, j], φf[i+1, j])
+    map_vertices[v+3], map_vertices[v+4] = Point2f(λf[i+1, j+1], φf[i+1, j+1]), Point2f(λf[i, j+1], φf[i, j+1])
+    map_faces[2q-1] = Makie.GLTriangleFace(v + 1, v + 2, v + 3)
+    map_faces[2q]   = Makie.GLTriangleFace(v + 1, v + 3, v + 4)
 end
-heatmap!(map_ax, λrow[order], φrow[1:jmax], ηmap; colormap = ocean_cmap, colorrange = (-crange, crange), nan_color = map_land)
+ocean_lut = RGBAf.(Makie.resample_cmap(ocean_cmap, 256))
+ocean_color(η) = ocean_lut[1 + round(Int, 255 * clamp((η + crange) / 2crange, 0, 1))]
+map_colors = @lift begin
+    η = interior(η_series[$frame], :, :, 1)
+    colors = Vector{RGBAf}(undef, length(map_vertices))
+    for (q, (i, j)) in enumerate(cells)
+        col = land[i, j] ? RGBAf(map_land.r, map_land.g, map_land.b, 1) : ocean_color(η[i, j])
+        colors[4q-3] = colors[4q-2] = colors[4q-1] = colors[4q] = col
+    end
+    colors
+end
+mesh!(map_ax, map_vertices, map_faces; color = map_colors, shading = NoShading)
 for shift in (0, 360), ring in land_rings(ne_scale)
     poly!(map_ax, [p + Point2f(shift, 0) for p in ring]; color = map_land, strokecolor = RGBAf(0, 0, 0, 0.6), strokewidth = 0.3)
 end
@@ -132,11 +156,15 @@ Colorbar(fig[3, 1]; colormap = ocean_cmap, colorrange = (-crange, crange), verti
          label = "η (initial wave amplitude = 1)")
 
 # sea level at each gauge, north to south
+ylo = 1.15 * minimum(minimum(g.series) for g in gauges)
 ylim = 1.15 * maximum(g.peak for g in gauges)
+if !isnothing(norot)
+    ylo, ylim = min(ylo, 1.15minimum(norot)), max(ylim, 1.15maximum(norot))
+end
 ts = GridLayout(fig[2:3, 2])
 axes = map(enumerate(gauges)) do (k, g)
     big = g.name == highlight
-    ax = Axis(ts[k, 1]; limits = ((0, tdays[end]), (-0.6ylim, ylim)), ylabel = "η",
+    ax = Axis(ts[k, 1]; limits = ((0, tdays[end]), (ylo, ylim)), ylabel = "η",
               xlabel = k == length(gauges) ? "days" : "", xticklabelsvisible = k == length(gauges),
               yticks = [0], ylabelsize = 13, yticklabelsize = 12,
               backgroundcolor = big ? RGBAf(1, 1, 1, 0.04) : background)
