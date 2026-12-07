@@ -33,4 +33,4 @@ Kept results: /g/data/v46/nc3020/gfd-explainer/.
 | 2026-12-07 | movies-1080p | 186221440.gadi-pbs | expresssr | 67d0dd6 | ffmpeg 1080p copies of the three movies | done | 0.15 SU |
 | 2026-12-07 | sphere-tripolar-0p25-antarctic-c40 | 186234422.gadi-pbs | expresssr | d1b87bc | C=40 DAYS=20 IC=southern LAT0=-67 SIGMA_KM=300 OUTPUT_HOURS=2 | done | 2 h 18 min, 222 SU; most of the hump becomes a coastal Kelvin wave, lap ~6 days, small eddy left |
 | 2026-12-07 | movie-antarctic-c40-preview | 186234482.gadi-pbs | expresssr | 5f562db | CASE=antarctic C=40 CRANGE=0.4 PREVIEW (11 frames) | done | looks right; 4 SU |
-| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic-c40 | 186240771.gadi-pbs (+ 1080p 186240772.gadi-pbs) | expresssr | 214d236 | CASE=antarctic C=40 CRANGE=0.4 FPS=10 | queued | kelvin_waves_antarctica(_1080p).mp4 |
+| 2026-12-07 | movie: sphere-tripolar-0p25-antarctic-c40 | 186240771.gadi-pbs (+ 1080p 186240772.gadi-pbs) | expresssr | 214d236 | CASE=antarctic C=40 CRANGE=0.4 FPS=10 | done | kelvin_waves_antarctica(_1080p).mp4, 24 s; 23.6 SU |
