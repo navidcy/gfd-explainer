@@ -12,7 +12,8 @@
 # Run from the repo root with everything committed (jobs run the tree as it is when they start):
 #   MODE=preview pbs/relief_movies.sh
 #   MODE=full PROJECT=fy29 pbs/relief_movies.sh
-# Prints one RUNS.md line per job.
+# Writes run.yaml in each run dir and prints one RUNS.md line per job.
+# Cost on expresssr (6 SU per core-hour, 8 cores): preview at most 36 SU per movie, full at most 144.
 set -euo pipefail
 PROJECT=${PROJECT:-v46}
 MODE=${MODE:-preview}
@@ -43,8 +44,21 @@ submit() {   # slug, movie file (full mode), qsub -v list
   local dir=$RUNS/$(date +%F)-relief-$slug-$MODE
   mkdir -p "$dir"
   local id
-  id=$(qsub -P "$PROJECT" -q "$QUEUE" -l walltime=$walltime -o "$dir/pbs.out" -e "$dir/pbs.err" \
+  id=$(qsub -P "$PROJECT" -q "$QUEUE" -l walltime=$walltime,mem=48GB -o "$dir/pbs.out" -e "$dir/pbs.err" \
             -v "RUN_DIR=$dir,RENDER=0,$frames$style,$vars" pbs/sim.pbs)
+  cat > "$dir/run.yaml" <<YAML
+run: $(basename "$dir")
+repo: gfd-explainer
+git_sha: $(git rev-parse HEAD)
+git_dirty: $(git diff --quiet HEAD && echo false || echo true)
+job_id: $id
+submitted: $(date -Iseconds)
+script: pbs/sim.pbs
+project: $PROJECT
+queue: $QUEUE
+resources: {ncpus: 8, mem: 48GB, walltime: "$walltime"}
+params: "RENDER=0,$frames$style,$vars"
+YAML
   echo "| $(date +%F) | relief-$slug-$MODE | $id | $QUEUE ($PROJECT) | $sha | $frames$style $vars | queued | |"
   if [[ $MODE == full ]]; then
     local id2
