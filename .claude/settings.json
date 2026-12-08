@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(qstat)",
+      "Bash(qstat *)",
+      "Bash(nqstat_anu)",
+      "Bash(nqstat_anu *)",
+      "Bash(nci_account)",
+      "Bash(nci_account *)",
+      "Bash(lquota)",
+      "Bash(lquota *)"
+    ]
+  }
+}
