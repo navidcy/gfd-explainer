@@ -8,7 +8,9 @@
       "Bash(nci_account)",
       "Bash(nci_account *)",
       "Bash(lquota)",
-      "Bash(lquota *)"
+      "Bash(lquota *)",
+      "Bash(git push origin main)",
+      "Bash(gh pr create *)"
     ]
   }
 }
