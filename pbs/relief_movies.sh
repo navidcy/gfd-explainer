@@ -13,7 +13,9 @@
 #   MODE=preview pbs/relief_movies.sh
 #   MODE=full ACCOUNT=fy29 pbs/relief_movies.sh
 # Writes run.yaml in each run dir and prints one RUNS.md line per job.
-# Cost on expresssr (6 SU per core-hour, 8 cores): preview at most 36 SU per movie, full at most 144.
+# Memory: the tide-gauge movie peaks near 44 GB, so full renders ask for 64 GB.
+# Cost on expresssr (6 SU per core-hour, 8 cores): preview at most 36 SU per movie, full at most
+# 240 (64 GB counts as 13 cores); a full render takes about 30 min.
 set -euo pipefail
 PROJECT=${ACCOUNT:-v46}   # not $PROJECT: Gadi login shells already set it (to v45)
 MODE=${MODE:-preview}
@@ -34,8 +36,8 @@ sha=$(git rev-parse --short HEAD)
 
 style="RELIEF=$RELIEF,SHADE=$SHADE,LAND_EXAG=$LAND_EXAG"
 case $MODE in
-  preview) walltime=00:45:00; frames="PREVIEW=1:41:81:121:161:221," ;;
-  full)    walltime=03:00:00; frames="" ;;
+  preview) walltime=00:45:00; mem=48GB; frames="PREVIEW=1:41:81:121:161:221," ;;
+  full)    walltime=03:00:00; mem=64GB; frames="" ;;
   *) echo "MODE is preview or full" >&2; exit 1 ;;
 esac
 
@@ -44,7 +46,7 @@ submit() {   # slug, movie file (full mode), qsub -v list
   local dir=$RUNS/$(date +%F)-relief-$slug-$MODE
   mkdir -p "$dir"
   local id
-  id=$(qsub -P "$PROJECT" -q "$QUEUE" -l walltime=$walltime,mem=48GB -o "$dir/pbs.out" -e "$dir/pbs.err" \
+  id=$(qsub -P "$PROJECT" -q "$QUEUE" -l walltime=$walltime,mem=$mem -o "$dir/pbs.out" -e "$dir/pbs.err" \
             -v "RUN_DIR=$dir,RENDER=0,$frames$style,$vars" pbs/sim.pbs)
   cat > "$dir/run.yaml" <<YAML
 run: $(basename "$dir")
@@ -56,7 +58,7 @@ submitted: $(date -Iseconds)
 script: pbs/sim.pbs
 project: $PROJECT
 queue: $QUEUE
-resources: {ncpus: 8, mem: 48GB, walltime: "$walltime"}
+resources: {ncpus: 8, mem: $mem, walltime: "$walltime"}
 params: "RENDER=0,$frames$style,$vars"
 YAML
   echo "| $(date +%F) | relief-$slug-$MODE | $id | $QUEUE ($PROJECT) | $sha | $frames$style $vars | queued | |"
