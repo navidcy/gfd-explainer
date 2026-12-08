@@ -6,12 +6,10 @@ NaturalEarth. The global Gadi rules in ~/.claude/CLAUDE.md apply. Use the gadi-s
 gadi-status and gadi-analyse skills.
 
 ## Branches
-The code is not on `main` yet: `main` holds only the initial commit and this file.
-- `kelvin-sphere-prototype` (PR #1): the sphere scenes, PBS scripts and the first globe movie.
-- `kelvin-earth-variants`: builds on PR #1 and adds the no-rotation, Antarctica and tide-gauge
-  movies. Everything below describes this branch.
+- `main`: the sphere scenes, PBS scripts and all four Earth movies (PRs #1 and #2).
 - `kelvin-explainer-public`: builds on PR #1 and adds the narrated 75 s explainer
-  (scenes/explainer_sims.jl, scenes/movie_explainer.jl, audio/, pbs/audio.pbs).
+  (scenes/explainer_sims.jl, scenes/movie_explainer.jl, audio/, pbs/audio.pbs). It exists only
+  on Gadi and has not been pushed yet.
 
 Simulations and renders need Gadi (PBS, /scratch, /g/data). A cloud session can edit code,
 captions and narration text, but it can't run jobs or see the outputs.
