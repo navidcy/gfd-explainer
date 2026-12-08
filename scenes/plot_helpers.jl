@@ -179,7 +179,7 @@ const CELL_CORNERS = ((0, 0), (1, 0), (1, 1), (0, 1))   # vertex order of each c
 
 Buffers for the relief look on a grid whose corners have unit positions `û` ((Nx+1)×(Ny+1)).
 `land_h` is the height of each land cell (Earth radii), `relief` the height of the sea where η = `crange`
-(the drawn height stops there; the lighting does not).
+(the sea stops rising there, like the colours).
 The lighting sees the sea `shade` times steeper than it is drawn, so broad waves read as relief
 without bulging the globe's outline (a hillshade "z-factor"; the land is lit as drawn).
 `cap0` is the index of the polar-cap centre vertex (0: no cap).
@@ -201,10 +201,10 @@ function relief_heights!(st, η)
     Threads.@threads for j in 1:Ny
         for i in 1:Nx
             ηij = Float32(η[i, j])
-            sea = isnan(ηij) ? 0f0 : relief * ηij / crange
-            # the drawn surface saturates at ±crange like the colours (coastal Kelvin waves reach
-            # η ≈ 3 crange and would stand up as walls); the lighting still sees the full height
-            hcell[i, j] = land[i, j] ? land_h[i, j] : clamp(sea, -relief, relief)
+            # the sea saturates at ±crange like the colours: coastal Kelvin waves reach η ≈ 3 crange
+            # and would stand up as walls with striped lighting
+            sea = isnan(ηij) ? 0f0 : relief * clamp(ηij / crange, -1f0, 1f0)
+            hcell[i, j] = land[i, j] ? land_h[i, j] : sea
             hscell[i, j] = land[i, j] ? land_h[i, j] : shade * sea
         end
     end
@@ -314,7 +314,7 @@ of the screen. The slopes are exaggerated in proportion to `relief`.
 """
 function relief_hovmoller(η, ocean_lut, crange, relief; xreversed = false)
     nx, nt = size(η)
-    h(i, n) = (v = η[clamp(i, 1, nx), clamp(n, 1, nt)]; isnan(v) ? 0f0 : Float32(v / crange))
+    h(i, n) = (v = η[clamp(i, 1, nx), clamp(n, 1, nt)]; isnan(v) ? 0f0 : clamp(Float32(v / crange), -1f0, 1f0))
     s = 12f0 * relief / 0.03f0   # about as steep as the maps with SHADE = 4
     L = vunit(Vec3f(xreversed ? 1 : -1, 1, sqrt(2f0)))
     up = Vec3f(0, 0, 1)
