@@ -10,11 +10,16 @@
 #   C      gravity-wave speed, m/s              (10)
 #   H      layer depth, m                       (1000)
 #   NU     horizontal viscosity, m²/s           (1000)
-#   IC     "kelvin" (pure equatorial Kelvin mode) or "bump"   ("kelvin")
+#   IC     "kelvin" (pure equatorial Kelvin mode), "bump" (hump on the equator) or
+#          "southern" (hump in the Southern Ocean at LON0, LAT0)            ("kelvin")
 #   LON0   initial longitude of the wave, °E    (160)
+#   LAT0   initial latitude of the hump for IC = "southern", °N  (-63)
 #   SIGMA  zonal half-width of the wave, degrees (6)
+#   SIGMA_KM  radius of the hump for IC = "southern", km  (300)
+#   ROTATING  1: rotating Earth; 0: no Coriolis force at all  (1)
 #   DAYS   simulated time, days                 (60)
 #   CFL    gravity-wave CFL number for Δt       (0.3)
+#   OUTPUT_HOURS  output interval, hours        (6)
 #   OUTDIR output directory                     (".")
 #   ETOPO_DIR directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
 
@@ -34,7 +39,11 @@ H        = getenv("H", 1000.0)
 days_sim = getenv("DAYS", 60.0)
 λ₀       = getenv("LON0", 160.0)
 σ        = getenv("SIGMA", 6.0)
+φ₀       = getenv("LAT0", -63.0)
+σ_km     = getenv("SIGMA_KM", 300.0)
+rotating = getenv("ROTATING", 1) == 1
 cfl      = getenv("CFL", 0.3)
+out_h    = getenv("OUTPUT_HOURS", 6.0)
 IC       = get(ENV, "IC", "kelvin")
 outdir   = get(ENV, "OUTDIR", ".")
 etopo_dir = get(ENV, "ETOPO_DIR", "/g/data/v45/nc3020/.julia/scratchspaces/0376089a-ecfe-4b0e-a64f-9c555d74d754/ETOPO")
@@ -46,6 +55,7 @@ R  = Oceananigans.defaults.planet_radius
 Leq = sqrt(c / β)
 Leq_deg = Leq / (R * π / 180)
 
+rotating || @info "no rotation: Coriolis force switched off"
 @info @sprintf("c = %.2f m/s, g′ = %.4f m/s², √(c/β) = %.0f km, c/f(45°) = %.0f km, Kelvin speed = %.2f °/day",
                c, g′, Leq / 1e3, c / (2Ω * sind(45)) / 1e3, c * 86400 / (R * π / 180))
 
@@ -93,7 +103,7 @@ model = HydrostaticFreeSurfaceModel(grid;
                                     buoyancy = nothing,
                                     tracers = (),
                                     closure,
-                                    coriolis = HydrostaticSphericalCoriolis(),
+                                    coriolis = rotating ? HydrostaticSphericalCoriolis() : nothing,
                                     free_surface = ExplicitFreeSurface(gravitational_acceleration = g′),
                                     timestepper = :SplitRungeKutta3)
 
@@ -104,6 +114,13 @@ if IC == "kelvin"
     ηᵢ(λ, φ, z) = exp(-(φ / Leq_deg)^2 / 2) * exp(-Δλ₀(λ)^2 / 2σ^2)
     uᵢ(λ, φ, z) = g′ / c * ηᵢ(λ, φ, z)
     set!(model, η = ηᵢ, u = uᵢ)
+elseif IC == "southern"
+    # great-circle distance from (λ₀, φ₀), km
+    dist(λ, φ) = R / 1e3 * acos(clamp(sind(φ) * sind(φ₀) + cosd(φ) * cosd(φ₀) * cosd(λ - λ₀), -1, 1))
+    ηs(λ, φ, z) = exp(-dist(λ, φ)^2 / 2σ_km^2)
+    set!(model, η = ηs)
+    # the hump may straddle the coast: no water on land
+    interior(model.free_surface.displacement, :, :, 1) .*= .!land
 elseif IC == "bump"
     ηb(λ, φ, z) = exp(-(Δλ₀(λ)^2 + φ^2) / 2σ^2)
     set!(model, η = ηb)
@@ -139,7 +156,7 @@ add_callback!(simulation, copy_surface!, IterationInterval(1))
 
 simulation.output_writers[:native] = JLD2Writer(model, (; η);
                                                 filename = joinpath(outdir, "sphere_tripolar.jld2"),
-                                                schedule = TimeInterval(6hours),
+                                                schedule = TimeInterval(out_h * hours),
                                                 overwrite_files = true)
 
 run!(simulation)
