@@ -178,7 +178,8 @@ const CELL_CORNERS = ((0, 0), (1, 0), (1, 1), (0, 1))   # vertex order of each c
     relief_state(û, land, land_h, land_colors, ocean_lut, crange, relief; shade = 4, cap0 = 0, ice = RGBAf(0.9, 0.93, 0.96, 1))
 
 Buffers for the relief look on a grid whose corners have unit positions `û` ((Nx+1)×(Ny+1)).
-`land_h` is the height of each land cell (Earth radii), `relief` the height of the sea where η = `crange`.
+`land_h` is the height of each land cell (Earth radii), `relief` the height of the sea where η = `crange`
+(the drawn height stops there; the lighting does not).
 The lighting sees the sea `shade` times steeper than it is drawn, so broad waves read as relief
 without bulging the globe's outline (a hillshade "z-factor"; the land is lit as drawn).
 `cap0` is the index of the polar-cap centre vertex (0: no cap).
@@ -201,7 +202,9 @@ function relief_heights!(st, η)
         for i in 1:Nx
             ηij = Float32(η[i, j])
             sea = isnan(ηij) ? 0f0 : relief * ηij / crange
-            hcell[i, j] = land[i, j] ? land_h[i, j] : sea
+            # the drawn surface saturates at ±crange like the colours (coastal Kelvin waves reach
+            # η ≈ 3 crange and would stand up as walls); the lighting still sees the full height
+            hcell[i, j] = land[i, j] ? land_h[i, j] : clamp(sea, -relief, relief)
             hscell[i, j] = land[i, j] ? land_h[i, j] : shade * sea
         end
     end
