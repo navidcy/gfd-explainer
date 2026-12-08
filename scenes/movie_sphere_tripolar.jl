@@ -21,6 +21,11 @@
 #   DAYS_PLOT last day to plot (Inf: all saved output)
 #   FPS       frames per second (15)
 #   PREVIEW   comma- or colon-separated frame numbers: save those frames as PNGs instead of the movie ("")
+#   RELIEF    sculpted look (0: off, the original flat globe). The sea surface is drawn as a lit 3D
+#             surface pushed out by RELIEF Earth radii where η = CRANGE (try 0.03); the maps and the
+#             Hovmöller get the same lighting. Movie names get a "_relief" suffix.
+#   LAND_EXAG vertical exaggeration of the land relief when RELIEF > 0 (25)
+#   SHADE     the lighting sees the sea SHADE times steeper than drawn, when RELIEF > 0 (4)
 #   ETOPO_DIR directory holding ETOPO_2022_v1_60s_N90W180_surface.nc
 
 using Oceananigans
@@ -43,6 +48,9 @@ days_plot = getenv("DAYS_PLOT", Inf)
 fps       = getenv("FPS", 15)
 case      = get(ENV, "CASE", "rotating")
 case in ("rotating", "norotation", "antarctic") || error("unknown CASE = $case")
+relief    = Float32(getenv("RELIEF", 0.0))
+land_exag = getenv("LAND_EXAG", 25.0)
+shade     = getenv("SHADE", 4.0)
 etopo_dir = get(ENV, "ETOPO_DIR", "/g/data/v45/nc3020/.julia/scratchspaces/0376089a-ecfe-4b0e-a64f-9c555d74d754/ETOPO")
 
 R = Oceananigans.defaults.planet_radius
@@ -92,7 +100,7 @@ end
 land_colors = map(CartesianIndices((Nx, Ny))) do I
     i, j = Tuple(I)
     base = is_ice(i, j) ? ice : land_color(elevation[i, j])
-    s = hillshade(i, j)
+    s = relief > 0 ? 1.0 : hillshade(i, j)
     RGBAf(clamp(s * base.r, 0, 1), clamp(s * base.g, 0, 1), clamp(s * base.b, 0, 1), 1)
 end
 
@@ -127,6 +135,13 @@ function cell_colors(n)
         colors[v+1] = colors[v+2] = colors[v+3] = colors[v+4] = col
     end
     return colors
+end
+
+# ---- sculpted relief (RELIEF > 0): every frame moves the vertices and lights them ---------------
+if relief > 0
+    û = [corner(i, j) for i in 1:Nx+1, j in 1:Ny+1]
+    rst = relief_state(û, land, land_exag .* max.(elevation, 0) ./ R, land_colors, ocean_lut, crange, relief;
+                       shade, cap0, ice = RGBAf(ice.r, ice.g, ice.b, 1))
 end
 
 # ---- Hovmöller (the grid is latitude-longitude south of 55°N) ---------------------------
@@ -220,8 +235,22 @@ globe_ax = Axis3(fig[2:3, 1]; width = 720, height = 720, aspect = :data,
                  azimuth = @lift($cam[1]), elevation = @lift($cam[2]),
                  limits = (-0.6, 0.6, -0.6, 0.6, -0.6, 0.6), viewmode = :fit, clip = false, protrusions = 0)
 hidedecorations!(globe_ax); hidespines!(globe_ax)
-colors = @lift cell_colors($frame)
-mesh!(globe_ax, vertices, faces; color = colors, shading = NoShading)
+if relief > 0
+    # one update per frame: heights and normals, then the globe (lit from over the camera's shoulder);
+    # the maps below reuse the heights and normals
+    relief_obs = @lift begin
+        η = interior(η_series[$frame], :, :, 1)
+        relief_heights!(rst, η)
+        L, V = camera_light(camera(tdays[$frame])...)
+        verts, cols = relief_globe!(rst, η, L, V)
+        (copy(verts), copy(cols), η)
+    end
+    colors = @lift $relief_obs[2]
+    mesh!(globe_ax, @lift($relief_obs[1]), faces; color = colors, shading = NoShading)
+else
+    colors = @lift cell_colors($frame)
+    mesh!(globe_ax, vertices, faces; color = colors, shading = NoShading)
+end
 lines!(globe_ax, @lift(visible_coastlines(rings, $cam...)); color = RGBAf(0.1, 0.1, 0.1, 0.8), linewidth = 0.7)
 
 if case == "antarctic"
@@ -238,7 +267,15 @@ if case == "antarctic"
     end
     map_ax = Axis(fig[2, 2]; aspect = DataAspect(), limits = (-52, 52, -52, 52), title = "sea-surface height, around the South Pole")
     hidedecorations!(map_ax); hidespines!(map_ax)
-    mesh!(map_ax, pvertices, faces[1:2Nx*jp]; color = @lift($colors[1:4Nx*jp]), shading = NoShading)
+    polar_colors = if relief > 0
+        # lit as a flat map, lamp at the upper left of the screen
+        polar_cells = vec([(i, j) for i in 1:Nx, j in 1:jp])
+        lamps_p, flats_p = map_lamps(û, (a, b) -> (cosd(λf[a, b]), -sind(λf[a, b])), (a, b) -> (sind(λf[a, b]), cosd(λf[a, b])))
+        @lift relief_map!(Vector{RGBAf}(undef, 4length(polar_cells)), polar_cells, rst, $relief_obs[3], land_colors, lamps_p, flats_p)
+    else
+        @lift $colors[1:4Nx*jp]
+    end
+    mesh!(map_ax, pvertices, faces[1:2Nx*jp]; color = polar_colors, shading = NoShading)
     gap = Point2f(NaN, NaN)
     polar_coast = Point2f[]
     for ring in rings
@@ -259,6 +296,7 @@ else
     η_map = CenterField(grid)
     η_map_obs = Observable(η_map)
     function update_map!(n)
+        relief > 0 && return   # the relief map is a mesh coloured from the globe's heights
         interior(η_map, :, :, 1) .= ifelse.(land, NaN, interior(η_series[n], :, :, 1))
         notify(η_map_obs)
     end
@@ -268,7 +306,17 @@ else
                   xticks = (120:60:420, ["120°E", "180°", "120°W", "60°W", "0°", "60°E"]), yticks = -60:30:60,
                   ytickformat = vs -> [@sprintf("%d°", v) for v in vs], title = "sea-surface height")
     map_land = RGBf(0.62, 0.58, 0.48)
-    quadmesh!(map_ax, η_map_obs; colormap = ocean_cmap, colorrange = (-crange, crange), nan_color = map_land)
+    if relief > 0
+        # cells at their real corners, lit as a flat map (lamp at the upper left)
+        map_cells, map_vertices, map_faces = map_mesh([(i, j) for j in 1:Ny for i in 1:Nx if -80 <= φc[i, j] <= 84], λf, φf;
+                                                      wrap = λ -> mod(λ - 70, 360) + 70)
+        lamps_m, flats_m = map_lamps(û, (a, b) -> (1f0, 0f0), (a, b) -> (0f0, 1f0))
+        map_colors = @lift relief_map!(Vector{RGBAf}(undef, length(map_vertices)), map_cells, rst, $relief_obs[3],
+                                       RGBAf(map_land.r, map_land.g, map_land.b, 1), lamps_m, flats_m)
+        mesh!(map_ax, map_vertices, map_faces; color = map_colors, shading = NoShading)
+    else
+        quadmesh!(map_ax, η_map_obs; colormap = ocean_cmap, colorrange = (-crange, crange), nan_color = map_land)
+    end
     for shift in (0, 360), ring in rings
         poly!(map_ax, [p + Point2f(shift, 0) for p in ring]; color = map_land, strokecolor = RGBAf(0, 0, 0, 0.6), strokewidth = 0.3)
     end
@@ -288,7 +336,18 @@ end
     m[:, $frame+1:end] .= NaN
     m
 end
-heatmap!(hov_ax, λrow[order], tdays, ηhov_obs; colormap = ocean_cmap, colorrange = (-crange, crange), nan_color = :transparent)
+if relief > 0
+    hov_colors = relief_hovmoller(ηhov, ocean_lut, crange, relief; xreversed = case == "antarctic")
+    dt = tdays[2] - tdays[1]
+    hov_image = @lift begin
+        m = copy(hov_colors)
+        m[:, $frame+1:end] .= RGBAf(0, 0, 0, 0)
+        m
+    end
+    image!(hov_ax, 0 .. 360, (tdays[1] - dt / 2) .. (tdays[end] + dt / 2), hov_image; interpolate = false)
+else
+    heatmap!(hov_ax, λrow[order], tdays, ηhov_obs; colormap = ocean_cmap, colorrange = (-crange, crange), nan_color = :transparent)
+end
 if case != "antarctic"
     t_line = filter(t -> λ₀ + deg_per_day * t ≤ 282, tdays)
     lines!(hov_ax, λ₀ .+ deg_per_day .* t_line, t_line; color = (:white, 0.7), linestyle = :dash, label = "c = $(round(Int, c)) m/s")
@@ -307,6 +366,7 @@ preview = get(ENV, "PREVIEW", "")
 if isempty(preview)
     movie = Dict("rotating" => "kelvin_waves_earth.mp4", "norotation" => "kelvin_waves_earth_norotation.mp4",
                  "antarctic" => "kelvin_waves_antarctica.mp4")[case]
+    relief > 0 && (movie = replace(movie, ".mp4" => "_relief.mp4"))
     record(fig, joinpath(outdir, movie), 1:Nt; framerate = fps) do n
         update_map!(n)
         frame[] = n
@@ -315,7 +375,7 @@ else
     for n in parse.(Int, split(preview, r"[,:]"))
         update_map!(n)
         frame[] = n
-        save(joinpath(outdir, @sprintf("%s_frame%03d.png", case, n)), fig)
+        save(joinpath(outdir, @sprintf("%s%s_frame%03d.png", case, relief > 0 ? "_relief" : "", n)), fig)
     end
 end
 
