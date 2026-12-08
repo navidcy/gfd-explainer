@@ -49,6 +49,10 @@ All movies are 3200×1800, then transcoded to a 1080p copy with ffmpeg/4.3.1 (cr
     speaker ZHAA
   - The narration is a placeholder: the user will record their own voice, and swapping it in is
     just the `mix` step.
+- **Relief look:** RELIEF > 0 (e.g. 0.03) draws η as a lit 3D surface on the globe, and lights the
+  maps and Hovmöller as relief, with the colormaps unchanged (helpers in scenes/plot_helpers.jl).
+  SHADE steepens only the lighting; LAND_EXAG lifts the land. Output names end in `_relief`.
+  pbs/relief_movies.sh submits all four (MODE=preview|full, PROJECT=v46|fy29).
 - **Style for public movies:** Gill Sans and the Monokai palette. The licensed GillSans.ttc in
   /g/data/v45/nc3020/fonts/gillsans/ must never enter the repo.
 

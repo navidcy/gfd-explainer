@@ -14,6 +14,10 @@
 #   NE_SCALE   NaturalEarth scale for map land: 110 or 50 (50)
 #   FPS        frames per second (15)
 #   PREVIEW    comma- or colon-separated frame numbers: save those frames as PNGs instead ("")
+#   RELIEF     sculpted look (0: off). The map's sea surface is lit as a relief whose height is RELIEF
+#              Earth radii where η = CRANGE (try 0.03, as for movie_sphere_tripolar.jl). The movie
+#              name gets a "_relief" suffix.
+#   SHADE      the lighting sees the sea SHADE times steeper than drawn (4)
 
 using Oceananigans
 using Oceananigans.Units
@@ -31,6 +35,8 @@ norot_dir = get(ENV, "NOROT_DIR", "")
 crange    = getenv("CRANGE", 0.5)
 ne_scale  = getenv("NE_SCALE", 50)
 fps       = getenv("FPS", 15)
+relief    = Float32(getenv("RELIEF", 0.0))
+shade     = getenv("SHADE", 4.0)
 
 # ---- data ---------------------------------------------------------------------------
 η_series = FieldTimeSeries(joinpath(data_dir, "sphere_tripolar.jld2"), "η")
@@ -138,12 +144,24 @@ for (q, (i, j)) in enumerate(cells)
 end
 ocean_lut = RGBAf.(Makie.resample_cmap(ocean_cmap, 256))
 ocean_color(η) = ocean_lut[1 + round(Int, 255 * clamp((η + crange) / 2crange, 0, 1))]
+map_land_a = RGBAf(map_land.r, map_land.g, map_land.b, 1)
+if relief > 0
+    # sculpted look: the sea surface as a relief, lit from the upper left (land stays flat under NaturalEarth)
+    û = [Point3f(cosd(φf[a, b]) * cosd(λf[a, b]), cosd(φf[a, b]) * sind(λf[a, b]), sind(φf[a, b])) for a in 1:Nx+1, b in 1:Ny+1]
+    rst = relief_state(û, land, zeros(Nx, Ny), map_land_a, ocean_lut, crange, relief; shade)
+    lamps, flats = map_lamps(û, (a, b) -> (1f0, 0f0), (a, b) -> (0f0, 1f0))
+end
 map_colors = @lift begin
     η = interior(η_series[$frame], :, :, 1)
     colors = Vector{RGBAf}(undef, length(map_vertices))
-    for (q, (i, j)) in enumerate(cells)
-        col = land[i, j] ? RGBAf(map_land.r, map_land.g, map_land.b, 1) : ocean_color(η[i, j])
-        colors[4q-3] = colors[4q-2] = colors[4q-1] = colors[4q] = col
+    if relief > 0
+        relief_heights!(rst, η)
+        relief_map!(colors, cells, rst, η, map_land_a, lamps, flats)
+    else
+        for (q, (i, j)) in enumerate(cells)
+            col = land[i, j] ? map_land_a : ocean_color(η[i, j])
+            colors[4q-3] = colors[4q-2] = colors[4q-1] = colors[4q] = col
+        end
     end
     colors
 end
@@ -194,13 +212,14 @@ rowgap!(fig.layout, 1, 20)
 
 preview = get(ENV, "PREVIEW", "")
 if isempty(preview)
-    record(fig, joinpath(outdir, "kelvin_waves_tide_gauges.mp4"), 1:Nt; framerate = fps) do n
+    record(fig, joinpath(outdir, relief > 0 ? "kelvin_waves_tide_gauges_relief.mp4" : "kelvin_waves_tide_gauges.mp4"), 1:Nt;
+           framerate = fps) do n
         frame[] = n
     end
 else
     for n in parse.(Int, split(preview, r"[,:]"))
         frame[] = n
-        save(joinpath(outdir, @sprintf("tide_gauges_frame%03d.png", n)), fig)
+        save(joinpath(outdir, @sprintf("tide_gauges%s_frame%03d.png", relief > 0 ? "_relief" : "", n)), fig)
     end
 end
 set_theme!()
