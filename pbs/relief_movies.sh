@@ -5,17 +5,17 @@
 #
 #   MODE=preview  (default) six PNG frames per movie
 #   MODE=full     the movies (names end in _relief) plus 1080p copies
-#   PROJECT=v46   (default) or fy29 if v46 is out of quota (nci_account -P v46)
+#   ACCOUNT=v46   (default) or fy29 if v46 is out of quota (nci_account -P v46)
 #   RELIEF=0.03 SHADE=4 LAND_EXAG=25   look knobs, passed to every movie
 #   QUEUE=expresssr
 #
 # Run from the repo root with everything committed (jobs run the tree as it is when they start):
 #   MODE=preview pbs/relief_movies.sh
-#   MODE=full PROJECT=fy29 pbs/relief_movies.sh
+#   MODE=full ACCOUNT=fy29 pbs/relief_movies.sh
 # Writes run.yaml in each run dir and prints one RUNS.md line per job.
 # Cost on expresssr (6 SU per core-hour, 8 cores): preview at most 36 SU per movie, full at most 144.
 set -euo pipefail
-PROJECT=${PROJECT:-v46}
+PROJECT=${ACCOUNT:-v46}   # not $PROJECT: Gadi login shells already set it (to v45)
 MODE=${MODE:-preview}
 QUEUE=${QUEUE:-expresssr}
 RELIEF=${RELIEF:-0.03}
