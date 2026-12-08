@@ -174,20 +174,46 @@ lut_color(lut, η, crange) = isnan(η) ? lut[length(lut) ÷ 2 + 1] :
 
 const CELL_CORNERS = ((0, 0), (1, 0), (1, 1), (0, 1))   # vertex order of each cell's quad
 
+"Smooth saturation: ≈ x for |x| < 0.7, levelling off at ±1 (0.84 at x = 1)."
+softclip(x) = x / sqrt(sqrt(1 + x^4))
+
+"""
+    coast_taper(land, n)
+
+1 in open sea, easing to 0 (smoothstep) over the last `n` cells before land (grid steps, periodic in i).
+"""
+function coast_taper(land, n)
+    Nx, Ny = size(land)
+    d = fill(n, Nx, Ny)
+    d[land] .= 0
+    for k in 1:n, j in 1:Ny, i in 1:Nx   # sweep until each sea cell knows its distance to land (≤ n)
+        d[i, j] > k - 1 || continue
+        for (di, dj) in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
+            jj = j + dj
+            1 <= jj <= Ny && d[mod1(i + di, Nx), jj] == k - 1 && (d[i, j] = k; break)
+        end
+    end
+    t = Float32.(d ./ n)
+    return @. t^2 * (3 - 2t)
+end
+
 """
     relief_state(û, land, land_h, land_colors, ocean_lut, crange, relief; shade = 4, cap0 = 0, ice = RGBAf(0.9, 0.93, 0.96, 1))
 
 Buffers for the relief look on a grid whose corners have unit positions `û` ((Nx+1)×(Ny+1)).
 `land_h` is the height of each land cell (Earth radii), `relief` the height of the sea where η = `crange`
-(the sea stops rising there, like the colours).
+(the sea levels off past it, like the colours, and eases down to the land over the last
+`coast_cells` cells before the coast; the lighting sees the full height).
 The lighting sees the sea `shade` times steeper than it is drawn, so broad waves read as relief
 without bulging the globe's outline (a hillshade "z-factor"; the land is lit as drawn).
 `cap0` is the index of the polar-cap centre vertex (0: no cap).
 """
-function relief_state(û, land, land_h, land_colors, ocean_lut, crange, relief; shade = 4, cap0 = 0, ice = RGBAf(0.9, 0.93, 0.96, 1))
+function relief_state(û, land, land_h, land_colors, ocean_lut, crange, relief; shade = 4, cap0 = 0, ice = RGBAf(0.9, 0.93, 0.96, 1),
+                      coast_cells = 6)
     Nx, Ny = size(land)
     nv = 4Nx * Ny + (cap0 > 0 ? Nx + 2 : 0)
     return (; û, land, land_h = Float32.(land_h), land_colors, ocean_lut, crange = Float32(crange), relief = Float32(relief),
+            taper = coast_taper(land, coast_cells),
             shade = Float32(shade), hcell = zeros(Float32, Nx, Ny), hc = zeros(Float32, Nx + 1, Ny + 1), P = copy(û),
             hscell = zeros(Float32, Nx, Ny), hsc = zeros(Float32, Nx + 1, Ny + 1), Ps = copy(û),
             N = Matrix{Vec3f}(undef, Nx + 1, Ny + 1),
@@ -196,15 +222,16 @@ end
 
 "Heights, displaced corners and normals for the sea-surface height `η` (Nx×Ny)."
 function relief_heights!(st, η)
-    (; land, land_h, relief, crange, shade, hcell, hc, P, hscell, hsc, Ps, N, û) = st
+    (; land, land_h, relief, crange, shade, taper, hcell, hc, P, hscell, hsc, Ps, N, û) = st
     Nx, Ny = size(hcell)
     Threads.@threads for j in 1:Ny
         for i in 1:Nx
             ηij = Float32(η[i, j])
-            # the sea saturates at ±crange like the colours: coastal Kelvin waves reach η ≈ 3 crange
-            # and would stand up as walls with striped lighting
-            sea = isnan(ηij) ? 0f0 : relief * clamp(ηij / crange, -1f0, 1f0)
-            hcell[i, j] = land[i, j] ? land_h[i, j] : sea
+            # the sea levels off past ±crange like the colours (coastal Kelvin waves reach η ≈ 3 crange),
+            # and the drawn surface eases down to the land near the coast so it doesn't stand up as a
+            # cliff; the lighting still sees the full relief there
+            sea = isnan(ηij) ? 0f0 : relief * softclip(ηij / crange)
+            hcell[i, j] = land[i, j] ? land_h[i, j] : taper[i, j] * sea
             hscell[i, j] = land[i, j] ? land_h[i, j] : shade * sea
         end
     end
@@ -314,7 +341,7 @@ of the screen. The slopes are exaggerated in proportion to `relief`.
 """
 function relief_hovmoller(η, ocean_lut, crange, relief; xreversed = false)
     nx, nt = size(η)
-    h(i, n) = (v = η[clamp(i, 1, nx), clamp(n, 1, nt)]; isnan(v) ? 0f0 : clamp(Float32(v / crange), -1f0, 1f0))
+    h(i, n) = (v = η[clamp(i, 1, nx), clamp(n, 1, nt)]; isnan(v) ? 0f0 : softclip(Float32(v / crange)))
     s = 12f0 * relief / 0.03f0   # about as steep as the maps with SHADE = 4
     L = vunit(Vec3f(xreversed ? 1 : -1, 1, sqrt(2f0)))
     up = Vec3f(0, 0, 1)
