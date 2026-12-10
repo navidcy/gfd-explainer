@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -P v46
+#PBS -P fy29
 #PBS -q copyq
 #PBS -l walltime=05:00:00
 #PBS -l ncpus=1
